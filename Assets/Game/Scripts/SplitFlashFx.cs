@@ -25,6 +25,9 @@ namespace Incremental
         float[] crackAngles;
         MaterialPropertyBlock mpb;
         int next;
+        /// <summary>16th pass: flashes that may still start now (refills at splitFlashMaxPerSec, at most that many).</summary>
+        float allowance;
+        float allowanceAt;
 
         /// <summary>Seconds since the newest flash started, or −1 (captures).</summary>
         public float LastAge { get; private set; } = -1f;
@@ -57,6 +60,15 @@ namespace Incremental
         public void Show(Vector2 world)
         {
             if (rings == null || root.EffectIntensity <= 0f) return;
+            // 28 §7.2: at most splitFlashMaxPerSec flashes a second; the split itself always happens.
+            double perSec = root.gameParams.rules.splitFlashMaxPerSec;
+            if (perSec > 0)
+            {
+                allowance = Mathf.Min((float)perSec, allowance + (Time.time - allowanceAt) * (float)perSec);
+                allowanceAt = Time.time;
+                if (allowance < 1f) return;
+                allowance -= 1f;
+            }
             int i = next;
             next = (next + 1) % PoolSize;
             ages[i] = 0f;

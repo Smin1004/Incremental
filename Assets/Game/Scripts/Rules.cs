@@ -243,14 +243,14 @@ namespace Incremental
         }
 
         /// <summary>
-        /// D5 and A5: what the dust spawn is multiplied by on this tick (both at once multiply). The dust cap still
-        /// holds: at the cap nothing spawns, whatever this says.
+        /// D5 and A5: what the dust spawn is multiplied by on this tick (both at once stack by
+        /// GameParams.spawnMultStacking). The dust cap still holds: at the cap nothing spawns, whatever this says.
         /// </summary>
         public double SpawnMult(RunState run)
         {
             double m = 1;
-            if (PulsePhase(run) >= 0) m *= P.pulseSpawnMult;
-            if (InAftermath(run)) m *= P.aftermathSpawnMult;
+            if (PulsePhase(run) >= 0) m = Stats.StackSpawn(p.spawnMultStacking, m, P.pulseSpawnMult);
+            if (InAftermath(run)) m = Stats.StackSpawn(p.spawnMultStacking, m, P.aftermathSpawnMult);
             return m;
         }
 

@@ -196,7 +196,7 @@ namespace Incremental
                 centerR2 = centerR2, centerDim = centerDim, exciteFalloff = exciteFalloff, cap = cap, earlySize = earlySize,
                 earlyBright = earlyBright,
                 goldCol = goldCol, goldBright = rp != null ? (float)rp.goldBright : 1f, goldSize = rp != null ? (float)rp.goldSizeMult : 1f,
-                goldPhase = rp != null ? (float)(Time.time * rp.goldTwinkleHz * Mathf.PI * 2.0) : 0f, goldTwinkle = 0.4f * root.EffectIntensity,
+                goldPhase = rp != null ? (float)(Time.time * rp.goldTwinkleHz * Mathf.PI * 2.0) : 0f, goldTwinkle = rp != null ? (float)rp.goldTwinkleDepth * root.EffectIntensity : 0f,
             };
             unsafe
             {

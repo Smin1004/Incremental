@@ -309,6 +309,13 @@ namespace Incremental
         /// 29 §10.7 S4: what the spawn_ramp nodes multiply the dust spawn by, <paramref name="elapsed"/> seconds into a run:
         /// 1 + ramp x min(1, elapsed / spawnRampSec). A pure function so the tests can read the rule.
         /// </summary>
+        /// <summary>
+        /// W4 (28 §7.2): two spawn multipliers of one tick put together. Multiply = a × b; Add = 1 + (a − 1) + (b − 1),
+        /// so a chain of them adds up the extra parts, whatever the order.
+        /// </summary>
+        public static double StackSpawn(SpawnMultStacking stacking, double a, double b) =>
+            stacking == SpawnMultStacking.Multiply ? a * b : a + b - 1.0;
+
         public static double SpawnRampMult(double ramp, double elapsed, double rampSec)
         {
             if (!(ramp > 0)) return 1.0;

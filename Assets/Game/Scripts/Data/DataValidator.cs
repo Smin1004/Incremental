@@ -807,6 +807,9 @@ namespace Incremental
             else foreach (var s in q.fullStartShare) if (s < 0 || s > 1) r.Errors.Add("GameParams.rules.fullStartShare: shares are 0..1 of the dust cap (D1).");
             if (q.goldChancePerLevel < 0 || q.goldChancePerLevel > 0.2 || q.goldMassMult < 1)
                 r.Errors.Add("GameParams.rules: goldChancePerLevel within 0..0.2 and goldMassMult >= 1 (D4).");
+            if (q.goldTwinkleHz < 0 || q.goldTwinkleDepth < 0 || q.goldTwinkleDepth > 1)
+                r.Errors.Add("GameParams.rules: goldTwinkleHz >= 0 and goldTwinkleDepth within 0..1 (D4).");
+            if (q.splitFlashMaxPerSec < 0) r.Errors.Add("GameParams.rules.splitFlashMaxPerSec must be >= 0 (0 = no limit, D2).");
             if (q.deepHoldStartSec < 0 || q.deepHoldRampSec < 0 || q.deepHoldMax < 0) r.Errors.Add("GameParams.rules: G1 values must be >= 0.");
             if (q.stillSpeedPx < 0 || q.stillPullMult < 1) r.Errors.Add("GameParams.rules: stillSpeedPx >= 0 and stillPullMult >= 1 (G3).");
             if (q.chainWindowSec <= 0 || q.chainStep < 0 || q.chainMax < 0) r.Errors.Add("GameParams.rules: chainWindowSec > 0, chainStep and chainMax >= 0 (C1).");

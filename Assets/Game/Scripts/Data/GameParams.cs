@@ -73,17 +73,19 @@ namespace Incremental
         [Tooltip("D3: added to dustRefillBoost per level.")]
         public double refillBoostPerLevel = 1;
         [Tooltip("D4: chance per level that a new dust is golden, and how many times its mass a golden dust weighs.")]
-        public double goldChancePerLevel = 0.005;
-        public double goldMassMult = 10;
-        [Tooltip("D4 look: color, brightness and size x, and how fast it twinkles (x effect intensity). 14th pass: 2.2 / 1.5 -> " +
-                 "3 / 2.5, so a golden dust is picked out at a glance among 5,000 at ring 7 (the brightness is capped at 2 in the " +
-                 "renderer, so the size does most of it).")]
-        public Color goldColor = new Color(1f, 0.8f, 0.3f, 1f);
+        public double goldChancePerLevel = 0.001;
+        public double goldMassMult = 30;
+        [Tooltip("D4 look: color, brightness and size x, and how fast and how deep it twinkles (depth x effect intensity). 14th " +
+                 "pass: 2.2 / 1.5 -> 3 / 2.5, so a golden dust is picked out at a glance among 5,000 at ring 7 (the brightness is " +
+                 "capped at 2 in the renderer, so the size does most of it). 16th pass (28 §7.2): white gold, 1 Hz, half depth, so " +
+                 "the amplifier crystal is the gold that is seen first.")]
+        public Color goldColor = new Color(1f, 0.94f, 0.8f, 1f);
         public double goldBright = 3;
         public double goldSizeMult = 2.5;
-        public double goldTwinkleHz = 2.5;
-        [Tooltip("D2: by level, the chance that a large dust splits the first time it comes within the gravity range (30 / 60 / 100%).")]
-        public double[] splitChancePerLevel = { 0.3, 0.6, 1.0 };
+        public double goldTwinkleHz = 1;
+        public double goldTwinkleDepth = 0.2;
+        [Tooltip("D2: by level, the chance that a large dust splits the first time it comes within the gravity range (30 / 50 / 70%).")]
+        public double[] splitChancePerLevel = { 0.3, 0.5, 0.7 };
         [Tooltip("D2: pieces a split makes, and each piece's share of the original mass (3 x 0.4 = 120%).")]
         public int splitPieces = 3;
         public double splitPieceMassShare = 0.4;
@@ -101,6 +103,9 @@ namespace Incremental
         public double splitFlashCoreGlow = 0.8;
         public double splitFlashSec = 0.25;
         public Color splitFlashColor = new Color(1f, 0.92f, 0.75f, 1f);
+        [Tooltip("D2 (16th pass, 28 §7.2): at most this many split flashes start per second; a split beyond that still splits, " +
+                 "without its flash and cracks. 0 = no limit.")]
+        public double splitFlashMaxPerSec = 6;
         [Tooltip("D2 crack (15th pass, FxLines, x effect intensity): this many thin lines shoot out of the split point to " +
                  "splitCrackPx long over splitCrackSec, splitCrackWidthPx wide, at splitCrackBright (color splitFlashColor).")]
         public int splitCrackLines = 3;
@@ -195,7 +200,7 @@ namespace Incremental
         [Tooltip("C1: a completion within chainWindowSec of the last one adds chainStep to the income, up to chainMax.")]
         public double chainWindowSec = 1;
         public double chainStep = 0.05;
-        public double chainMax = 0.5;
+        public double chainMax = 0.25;
         [Tooltip("C2: by level, every n-th completion of a run is a x nthMult bundle (20 / 15 / 10).")]
         public int[] everyNth = { 20, 15, 10 };
         public double nthMult = 2;
@@ -218,6 +223,15 @@ namespace Incremental
         [Tooltip("A5: after the black hole closes, the dust spawn runs x aftermathSpawnMult for this many seconds.")]
         public double aftermathSec = 6;
         public double aftermathSpawnMult = 4;
+    }
+
+    /// <summary>W4 (28 §7.2): how the spawn multipliers of one tick combine.</summary>
+    public enum SpawnMultStacking
+    {
+        /// <summary>1 + Σ(m − 1): the extra parts add up.</summary>
+        Add = 0,
+        /// <summary>Π m: each multiplies the others (the 15th pass behaviour).</summary>
+        Multiply = 1,
     }
 
     /// <summary>Silhouette the dust shader draws for a dust kind (20 §4). Only the shape branches; the hue is the palette's.</summary>
@@ -348,6 +362,9 @@ namespace Incremental
         [Tooltip("29 §10.7 S4 무르익는 하늘: the spawn_ramp nodes reach their full share this many seconds into a run (spawn x " +
                  "(1 + sum x min(1, run seconds / this))).")]
         public double spawnRampSec = 60;
+        [Tooltip("W4 (28 §7.2): how the spawn multipliers of one tick stack (refill boost, S4 ramp, D5 pulse, A5 aftermath). " +
+                 "Multiply = their product (x34.9 at ring 11); Add = 1 + the sum of (multiplier - 1).")]
+        public SpawnMultStacking spawnMultStacking = SpawnMultStacking.Add;
         public double bundleSizeGrowth = 0.12;
         public double bundleSizeMax = 2.0;
         public double bundlePopMult = 1.6;
@@ -731,12 +748,12 @@ namespace Incremental
         public double ignitionRepeatSec = 0.4;
         [Tooltip("Peak flash alpha (× effectIntensity, first / later star), the time to the peak (seconds) and the flash color.")]
         public double ignitionFlashAlpha = 0.3;
-        public double ignitionRepeatFlashAlpha = 0.25;
+        public double ignitionRepeatFlashAlpha = 0.1;
         public double ignitionFlashRiseSec = 0.1;
         public Color ignitionFlashColor = new Color(1f, 0.97f, 0.9f);
         [Tooltip("Light ring: final diameter px and ring width px (first / later).")]
         public double ignitionRingPx = 2600;
-        public double ignitionRepeatRingPx = 700;
+        public double ignitionRepeatRingPx = 400;
         public double ignitionRingWidthPx = 60;
         public double ignitionRingStrength = 0.9;
         [Tooltip("Soft glow at the ring's center (share of the ring strength) and the share of the ignition time the flash fades over.")]

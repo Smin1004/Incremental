@@ -182,6 +182,8 @@ namespace Incremental
         public int OutsideCount { get; private set; }
         /// <summary>10/8: the spawn rate multiplier of the last tick: 1 at the dust cap, up to 1 + GameParams.dustRefillBoost on an empty screen.</summary>
         public double SpawnBoost { get; private set; } = 1.0;
+        /// <summary>W4: the spawn multiplier of the last tick, SpawnBoost and SpawnMult stacked (F1 overlay, logs).</summary>
+        public double TotalSpawnMult { get; private set; } = 1.0;
         /// <summary>
         /// 24 §8: seconds an excited dust takes to calm down. The ability system hands it over from the AbilityTable every
         /// tick; at 0, which is what it is when there are no abilities, a dust calms down at once.
@@ -618,7 +620,9 @@ namespace Incremental
             double spawnMult = Math.Max(0.0, SpawnMult);
             // D5: the extra part of a pulse comes in from the band; the usual share is created where it always is.
             double inflowShare = Inflow && banded && spawnMult > 1.0 ? 1.0 - 1.0 / spawnMult : 0.0;
-            spawnAcc += s.spawnRate * SpawnBoost * spawnMult * dt;
+            // W4: the refill boost stacks with the rest by GameParams.spawnMultStacking.
+            TotalSpawnMult = Stats.StackSpawn(p.spawnMultStacking, SpawnBoost, spawnMult);
+            spawnAcc += s.spawnRate * TotalSpawnMult * dt;
             while (spawnAcc >= 1.0)
             {
                 spawnAcc -= 1.0;
@@ -634,7 +638,7 @@ namespace Incremental
             if (banded)
             {
                 int budget = MarginBudget(cap);
-                marginAcc += s.spawnRate * SpawnBoost * spawnMult * Math.Max(0.0, p.dustMarginSpawnShare) * dt;
+                marginAcc += s.spawnRate * TotalSpawnMult * Math.Max(0.0, p.dustMarginSpawnShare) * dt;
                 while (marginAcc >= 1.0)
                 {
                     marginAcc -= 1.0;
