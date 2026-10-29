@@ -32,11 +32,17 @@ namespace Incremental.EditorTools
         /// <summary>Rings 1..11; index 0 is unused.</summary>
         public const int RingCount = 11;
 
+        /// <summary>
+        /// Levels of a stat line's node. 29 §3 split the v1 lines ×5; 28 §7.3-6 (16th pass): the levels summed to 560, more
+        /// than 450 purchases, so ×4. A line sums to what it did, each level is worth 5/4 as much.
+        /// </summary>
+        public const int LineLevels = 4;
+
         /// <summary>28 §2: seconds of run time per ring (rings 1-10, +90 s in all). The ring 11 endless node is gone (29 §3.4).</summary>
         public const double RunTimePerRing = 9;
 
-        /// <summary>29 §10.7 S4: spawn_ramp per level (×5 per node, five nodes: +1.0 in all, x2 spawn once the ramp is full).</summary>
-        public const double SpawnRampPerLevel = 0.04;
+        /// <summary>29 §10.7 S4: spawn_ramp per ring node (five nodes: +1.0 in all, x2 spawn once the ramp is full).</summary>
+        public const double SpawnRampPerRing = 0.2;
 
         /// <summary>
         /// Income of a run at the start of ring k, measured with the bot (20 §8.3 step 1; index = ring, 0 = not measured).
@@ -112,24 +118,25 @@ namespace Incremental.EditorTools
         static double GateCost(int ring) => Nice(GateCostShare * EntryIncome(ring));
 
         /// <summary>
-        /// Per-ring cost multiplier (index = ring), the only knob turned to pace rings (12 §7). Carried over from v1
-        /// (Reports/Week7.md); the balance pass (28) measures it again for v2.
+        /// Per-ring cost multiplier (index = ring), the only knob turned to pace rings (12 §7). 16th pass (28 §7.3-1):
+        /// tuned by bot playthroughs from a new game to 5-7 runs in every ring 1-10 (Reports/Balance.md §1). Ring 11 has
+        /// only the endless nodes, the dust mass node and the black hole nodes, bought after the ending.
         /// </summary>
         public static double[] RingCostMult()
         {
             if (ringMultOverride != null) return (double[])ringMultOverride.Clone();
             var m = new double[RingCount + 1];
             for (int i = 0; i < m.Length; i++) m[i] = 1;
-            m[1] = 2.5;
-            m[2] = 3.1;
-            m[3] = 2.1;
-            m[4] = 1.2;
-            m[5] = 1.9;
-            m[6] = 3.9;
-            m[7] = 3.7;
-            m[8] = 11.5;
-            m[9] = 3.8;
-            m[10] = 8.4;
+            m[1] = 1.1;
+            m[2] = 1.3;
+            m[3] = 0.6;
+            m[4] = 0.58;
+            m[5] = 1.15;
+            m[6] = 4.4;
+            m[7] = 2.9;
+            m[8] = 15.6;
+            m[9] = 34;
+            m[10] = 80;
             return m;
         }
 
@@ -155,14 +162,14 @@ namespace Incremental.EditorTools
             const NodeCategory c = NodeCategory.Celestial;
             for (int tier = 2; tier <= RingCount; tier++) n.Add(Gate(tier));
 
-            // v1 sale per ring (sums to 23.25), now spread over 5 levels.
+            // v1 sale per ring (sums to 23.25), now spread over LineLevels levels.
             double[] sale = { 0, 0.25, 0.5, 0.5, 1, 1, 2, 2, 4, 4, 8 };
-            Line(n, c, "sale", StatIds.SaleMult, +Side, 1, 10, 5, r => sale[r], r => r == 1 ? null : "sale_r" + (r - 1));
+            Line(n, c, "sale", StatIds.SaleMult, +Side, 1, 10, LineLevels, r => sale[r], r => r == 1 ? null : "sale_r" + (r - 1));
             n.Add(Endless("sale_r11", c, +Side, StatIds.SaleMult, 1.0, "sale_r10"));
 
             // v1 required mass ended in ring 7 at 0.92 (capped at maxReduction 0.9); v2 runs it to ring 10 with the same sum.
             double[] thr = { 0, 0, 0.14, 0.14, 0.14, 0.12, 0.10, 0.10, 0.08, 0.06, 0.04 };
-            Line(n, c, "thr", StatIds.ThresholdMult, -Side, 2, 10, 5, r => thr[r], r => r == 2 ? "gate_t2" : "thr_r" + (r - 1));
+            Line(n, c, "thr", StatIds.ThresholdMult, -Side, 2, 10, LineLevels, r => thr[r], r => r == 2 ? "gate_t2" : "thr_r" + (r - 1));
 
             // 20 §5 fragments: unlock 3, chance 4·6·8 (×3), range 5·7·9 (×1, ring 9 new).
             n.Add(Stat("frag_unlock", c, 3, -2 * Side, StatIds.FragUnlock, 0.30, 1, "gate_t3"));
@@ -193,28 +200,28 @@ namespace Incremental.EditorTools
             const NodeCategory c = NodeCategory.Dust;
             // v1 spawn per ring 2/4/-/6/-/10/-/16/-/24 (62), spread so every ring has its share.
             double[] spawn = { 0, 2, 4, 3, 3, 5, 5, 8, 8, 12, 12 };
-            Line(n, c, "spawn", StatIds.SpawnRate, 0f, 1, 10, 5, r => spawn[r], r => r == 1 ? null : "spawn_r" + (r - 1));
+            Line(n, c, "spawn", StatIds.SpawnRate, 0f, 1, 10, LineLevels, r => spawn[r], r => r == 1 ? null : "spawn_r" + (r - 1));
             n.Add(Endless("spawn_r11", c, 0f, StatIds.SpawnRate, 12, "spawn_r10"));
 
             // v1 cap 200/600/1000/1600 in rings 2·5·7·9 (3400); same sum over 2·4·6·8·10.
             double[] cap = { 0, 0, 200, 0, 300, 0, 600, 0, 1000, 0, 1300 };
-            Line(n, c, "cap", StatIds.DustCap, +Side, 2, 10, 5, r => cap[r], r => r == 2 ? "spawn_r1" : "cap_r" + (r - 2), 2);
+            Line(n, c, "cap", StatIds.DustCap, +Side, 2, 10, LineLevels, r => cap[r], r => r == 2 ? "spawn_r1" : "cap_r" + (r - 2), 2);
 
             // v1 start 100 (ring 3) + 400 (ring 8) = 500.
             n.Add(Stat("start_r3", c, 3, +2 * Side, StatIds.StartBonus, 100 / 3.0, 3, "spawn_r2"));
             n.Add(Stat("start_r6", c, 6, +2 * Side, StatIds.StartBonus, 50, 3, "start_r3"));
             n.Add(Stat("start_r9", c, 9, +2 * Side, StatIds.StartBonus, 250 / 3.0, 3, "start_r6"));
 
-            // 20 §4 dust kinds, one line: unlock in odd rings, its chance in the ring after: the v1 sum (4 levels) over
-            // 5 levels. Per level it has to equal GameParams.dustKinds[].chancePerLevel (Validate Data checks).
+            // 20 §4 dust kinds, one line: unlock in odd rings, its chance in the ring after: the v1 sum over LineLevels
+            // levels. Per level it has to equal GameParams.dustKinds[].chancePerLevel (Validate Data checks).
             n.Add(Kind("medium", 3, "spawn_r2"));
-            n.Add(Chance("medium", 4, 0.024, "dust_medium"));
+            n.Add(Chance("medium", 4, 0.12, "dust_medium"));
             n.Add(Kind("large", 5, "chance_medium_r4"));
-            n.Add(Chance("large", 6, 0.012, "dust_large"));
+            n.Add(Chance("large", 6, 0.06, "dust_large"));
             n.Add(Kind("crystal", 7, "chance_large_r6"));
-            n.Add(Chance("crystal", 8, 0.008, "dust_crystal"));
+            n.Add(Chance("crystal", 8, 0.04, "dust_crystal"));
             n.Add(Kind("interstellar", 9, "chance_crystal_r8"));
-            n.Add(Chance("interstellar", 10, 0.008, "dust_interstellar"));
+            n.Add(Chance("interstellar", 10, 0.04, "dust_interstellar"));
 
             // 29 §3.2 dust mass (new): ×1.1 per level, compound, ×3.
             n.Add(Stat("mass_r5", c, 5, -2 * Side, StatIds.DustMass, 1.1, 3, "spawn_r4"));
@@ -243,9 +250,9 @@ namespace Incremental.EditorTools
                 category = NodeCategory.Dust, enabled = true,
             };
 
-        static NodeDef Chance(string kind, int ring, double perLevel, string prereq)
+        static NodeDef Chance(string kind, int ring, double total, string prereq)
         {
-            var d = Stat("chance_" + kind + "_r" + ring, NodeCategory.Dust, ring, -Side, StatIds.DustChance, perLevel, 5, prereq);
+            var d = Stat("chance_" + kind + "_r" + ring, NodeCategory.Dust, ring, -Side, StatIds.DustChance, total / LineLevels, LineLevels, prereq);
             d.dustKindId = kind;
             return d;
         }
@@ -261,11 +268,11 @@ namespace Incremental.EditorTools
             const NodeCategory c = NodeCategory.Gravity;
             // v1 pull 0.4/0.6/0.8/1.0/1.2 in the odd rings (4.0), split between each odd ring and the one after.
             double[] pull = { 0, 0.2, 0.2, 0.3, 0.3, 0.4, 0.4, 0.5, 0.5, 0.6, 0.6 };
-            Line(n, c, "pull", StatIds.PullAccel, 0f, 1, 10, 5, r => pull[r], r => r == 1 ? null : "pull_r" + (r - 1));
+            Line(n, c, "pull", StatIds.PullAccel, 0f, 1, 10, LineLevels, r => pull[r], r => r == 1 ? null : "pull_r" + (r - 1));
 
             // v1 radius 0.2/0.2/0.28/0.28/0.34 in the even rings (1.3) x 0.7 (24 §23.2, gravityGrowthScale is 1 now) = 0.91.
             double[] radius = { 0, 0, 0.098, 0.07, 0.07, 0.091, 0.098, 0.098, 0.112, 0.126, 0.147 };
-            Line(n, c, "radius", StatIds.GravityRadius, +Side, 2, 10, 5, r => radius[r], r => r == 2 ? "pull_r1" : "radius_r" + (r - 1));
+            Line(n, c, "radius", StatIds.GravityRadius, +Side, 2, 10, LineLevels, r => radius[r], r => r == 2 ? "pull_r1" : "radius_r" + (r - 1));
 
             // 22 §3 follow: +15%p per v1 node, now ×3.
             for (int r = 2; r <= 10; r += 2)
@@ -285,16 +292,16 @@ namespace Incremental.EditorTools
         // ---------------- 29 §3.4 시간 (162°) ----------------
 
         /// <summary>
-        /// Stem: run time (rings 1-10 ×5, +9 s per ring). 29 §10.7 H1: from ring 2 the ring's 9 s are split between the stem
-        /// node and a side node (+Side, ×5 each), so the category has more nodes and the run is no longer. Right of the
-        /// stem: S4 무르익는 하늘 (spawn_ramp, rings 2·4·6·8·10 ×5) and, further out, the rule line.
+        /// Stem: run time (rings 1-10, +9 s per ring). 29 §10.7 H1: from ring 2 the ring's 9 s are split between the stem
+        /// node and a side node (+Side), so the category has more nodes and the run is no longer. Right of the stem: S4
+        /// 무르익는 하늘 (spawn_ramp, rings 2·4·6·8·10) and, further out, the rule line. All LineLevels levels.
         /// </summary>
         static void Time(List<NodeDef> n)
         {
             const NodeCategory c = NodeCategory.Time;
-            Line(n, c, "time", StatIds.RunTime, 0f, 1, 10, 5, r => r == 1 ? RunTimePerRing : RunTimePerRing * 0.5, r => r == 1 ? null : "time_r" + (r - 1));
-            Line(n, c, "time_side", StatIds.RunTime, +Side, 2, 10, 5, r => RunTimePerRing * 0.5, r => r == 2 ? "time_r1" : "time_side_r" + (r - 1));
-            Line(n, c, "ramp", StatIds.SpawnRamp, -Side, 2, 10, 5, r => SpawnRampPerLevel * 5, r => r == 2 ? "time_r1" : "ramp_r" + (r - 2), 2);
+            Line(n, c, "time", StatIds.RunTime, 0f, 1, 10, LineLevels, r => r == 1 ? RunTimePerRing : RunTimePerRing * 0.5, r => r == 1 ? null : "time_r" + (r - 1));
+            Line(n, c, "time_side", StatIds.RunTime, +Side, 2, 10, LineLevels, r => RunTimePerRing * 0.5, r => r == 2 ? "time_r1" : "time_side_r" + (r - 1));
+            Line(n, c, "ramp", StatIds.SpawnRamp, -Side, 2, 10, LineLevels, r => SpawnRampPerRing, r => r == 2 ? "time_r1" : "ramp_r" + (r - 2), 2);
 
             // 29 §10.4 rules: T3 ring 6 only ("시간은 빡빡하게"). T1, T2 and T5 stay here, effect code and values included;
             // uncomment one to bring it back.
@@ -319,8 +326,8 @@ namespace Incremental.EditorTools
             n.Add(AbilityUnlock("meteor", 8, "ability_satellite"));
             n.Add(AbilityUnlock("blackhole", 10, "ability_meteor"));
 
-            // 증폭 결정 (left): power 3 ×5, buff duration 4 ×3, spawn interval 5 ×3, evolve 7.
-            n.Add(AbilityStat("crystal_power_r3", "crystal", 3, +8, StatIds.AbilityPower, 0.06, 5, "ability_crystal"));
+            // 증폭 결정 (left): power 3 (+0.3 over LineLevels), buff duration 4 ×3, spawn interval 5 ×3, evolve 7.
+            n.Add(AbilityStat("crystal_power_r3", "crystal", 3, +8, StatIds.AbilityPower, 0.3 / LineLevels, LineLevels, "ability_crystal"));
             n.Add(AbilityStat("crystal_duration_r4", "crystal", 4, +14, StatIds.AbilityDuration, 0.5, 3, "crystal_power_r3"));
             n.Add(AbilityStat("crystal_interval_r5", "crystal", 5, +20, StatIds.AbilityCooldown, 0.05, 3, "crystal_duration_r4"));
             n.Add(AbilityEvolve("crystal", 7, +20, "crystal_interval_r5"));

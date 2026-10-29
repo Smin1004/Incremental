@@ -421,22 +421,22 @@ namespace Incremental
             new DustKindDef { id = "base", mass = 1, unlockRing = 0, sizeMult = 1, accelMult = 1, brightMult = 1, shape = DustShape.Dot },
             new DustKindDef
             {
-                id = "medium", mass = 5, unlockRing = 3, baseChance = 0.03, chancePerLevel = 0.024, chanceMaxLevel = 5,
+                id = "medium", mass = 5, unlockRing = 3, baseChance = 0.03, chancePerLevel = 0.03, chanceMaxLevel = 4,
                 sizeMult = 1.7, accelMult = 0.75, brightMult = 1.15, shape = DustShape.Shard,
             },
             new DustKindDef
             {
-                id = "large", mass = 25, unlockRing = 5, baseChance = 0.03, chancePerLevel = 0.012, chanceMaxLevel = 5,
+                id = "large", mass = 25, unlockRing = 5, baseChance = 0.03, chancePerLevel = 0.015, chanceMaxLevel = 4,
                 sizeMult = 2.9, accelMult = 0.55, brightMult = 1.3, shape = DustShape.Clump,
             },
             new DustKindDef
             {
-                id = "crystal", mass = 125, unlockRing = 7, baseChance = 0.02, chancePerLevel = 0.008, chanceMaxLevel = 5,
+                id = "crystal", mass = 125, unlockRing = 7, baseChance = 0.02, chancePerLevel = 0.01, chanceMaxLevel = 4,
                 sizeMult = 4.9, accelMult = 0.40, brightMult = 1.45, shape = DustShape.Crystal,
             },
             new DustKindDef
             {
-                id = "interstellar", mass = 625, unlockRing = 9, baseChance = 0.02, chancePerLevel = 0.008, chanceMaxLevel = 5,
+                id = "interstellar", mass = 625, unlockRing = 9, baseChance = 0.02, chancePerLevel = 0.01, chanceMaxLevel = 4,
                 sizeMult = 8.5, accelMult = 0.30, brightMult = 1.6, shape = DustShape.Interstellar,
             },
         };

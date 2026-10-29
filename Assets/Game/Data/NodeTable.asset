@@ -195,8 +195,8 @@ MonoBehaviour:
   - id: sale_r1
     kind: 0
     statId: sale_mult
-    effectPerLevel: 0.05
-    maxLevel: 5
+    effectPerLevel: 0.0625
+    maxLevel: 4
     baseCost: 3.6
     growth: 1.35
     tier: 0
@@ -212,8 +212,8 @@ MonoBehaviour:
   - id: sale_r2
     kind: 0
     statId: sale_mult
-    effectPerLevel: 0.1
-    maxLevel: 5
+    effectPerLevel: 0.125
+    maxLevel: 4
     baseCost: 8.4
     growth: 1.35
     tier: 0
@@ -230,8 +230,8 @@ MonoBehaviour:
   - id: sale_r3
     kind: 0
     statId: sale_mult
-    effectPerLevel: 0.1
-    maxLevel: 5
+    effectPerLevel: 0.125
+    maxLevel: 4
     baseCost: 52
     growth: 1.35
     tier: 0
@@ -248,8 +248,8 @@ MonoBehaviour:
   - id: sale_r4
     kind: 0
     statId: sale_mult
-    effectPerLevel: 0.2
-    maxLevel: 5
+    effectPerLevel: 0.25
+    maxLevel: 4
     baseCost: 290
     growth: 1.35
     tier: 0
@@ -266,8 +266,8 @@ MonoBehaviour:
   - id: sale_r5
     kind: 0
     statId: sale_mult
-    effectPerLevel: 0.2
-    maxLevel: 5
+    effectPerLevel: 0.25
+    maxLevel: 4
     baseCost: 1600
     growth: 1.35
     tier: 0
@@ -284,8 +284,8 @@ MonoBehaviour:
   - id: sale_r6
     kind: 0
     statId: sale_mult
-    effectPerLevel: 0.4
-    maxLevel: 5
+    effectPerLevel: 0.5
+    maxLevel: 4
     baseCost: 7900
     growth: 1.35
     tier: 0
@@ -302,8 +302,8 @@ MonoBehaviour:
   - id: sale_r7
     kind: 0
     statId: sale_mult
-    effectPerLevel: 0.4
-    maxLevel: 5
+    effectPerLevel: 0.5
+    maxLevel: 4
     baseCost: 68000
     growth: 1.35
     tier: 0
@@ -320,8 +320,8 @@ MonoBehaviour:
   - id: sale_r8
     kind: 0
     statId: sale_mult
-    effectPerLevel: 0.8
-    maxLevel: 5
+    effectPerLevel: 1
+    maxLevel: 4
     baseCost: 290000
     growth: 1.35
     tier: 0
@@ -338,8 +338,8 @@ MonoBehaviour:
   - id: sale_r9
     kind: 0
     statId: sale_mult
-    effectPerLevel: 0.8
-    maxLevel: 5
+    effectPerLevel: 1
+    maxLevel: 4
     baseCost: 3000000
     growth: 1.35
     tier: 0
@@ -356,8 +356,8 @@ MonoBehaviour:
   - id: sale_r10
     kind: 0
     statId: sale_mult
-    effectPerLevel: 1.6
-    maxLevel: 5
+    effectPerLevel: 2
+    maxLevel: 4
     baseCost: 16000000
     growth: 1.35
     tier: 0
@@ -392,8 +392,8 @@ MonoBehaviour:
   - id: thr_r2
     kind: 0
     statId: threshold_mult
-    effectPerLevel: 0.028000000000000004
-    maxLevel: 5
+    effectPerLevel: 0.035
+    maxLevel: 4
     baseCost: 8.4
     growth: 1.35
     tier: 0
@@ -410,8 +410,8 @@ MonoBehaviour:
   - id: thr_r3
     kind: 0
     statId: threshold_mult
-    effectPerLevel: 0.028000000000000004
-    maxLevel: 5
+    effectPerLevel: 0.035
+    maxLevel: 4
     baseCost: 52
     growth: 1.35
     tier: 0
@@ -428,8 +428,8 @@ MonoBehaviour:
   - id: thr_r4
     kind: 0
     statId: threshold_mult
-    effectPerLevel: 0.028000000000000004
-    maxLevel: 5
+    effectPerLevel: 0.035
+    maxLevel: 4
     baseCost: 290
     growth: 1.35
     tier: 0
@@ -446,8 +446,8 @@ MonoBehaviour:
   - id: thr_r5
     kind: 0
     statId: threshold_mult
-    effectPerLevel: 0.024
-    maxLevel: 5
+    effectPerLevel: 0.03
+    maxLevel: 4
     baseCost: 1600
     growth: 1.35
     tier: 0
@@ -464,8 +464,8 @@ MonoBehaviour:
   - id: thr_r6
     kind: 0
     statId: threshold_mult
-    effectPerLevel: 0.02
-    maxLevel: 5
+    effectPerLevel: 0.025
+    maxLevel: 4
     baseCost: 7900
     growth: 1.35
     tier: 0
@@ -482,8 +482,8 @@ MonoBehaviour:
   - id: thr_r7
     kind: 0
     statId: threshold_mult
-    effectPerLevel: 0.02
-    maxLevel: 5
+    effectPerLevel: 0.025
+    maxLevel: 4
     baseCost: 68000
     growth: 1.35
     tier: 0
@@ -500,8 +500,8 @@ MonoBehaviour:
   - id: thr_r8
     kind: 0
     statId: threshold_mult
-    effectPerLevel: 0.016
-    maxLevel: 5
+    effectPerLevel: 0.02
+    maxLevel: 4
     baseCost: 290000
     growth: 1.35
     tier: 0
@@ -518,8 +518,8 @@ MonoBehaviour:
   - id: thr_r9
     kind: 0
     statId: threshold_mult
-    effectPerLevel: 0.012
-    maxLevel: 5
+    effectPerLevel: 0.015
+    maxLevel: 4
     baseCost: 3000000
     growth: 1.35
     tier: 0
@@ -536,8 +536,8 @@ MonoBehaviour:
   - id: thr_r10
     kind: 0
     statId: threshold_mult
-    effectPerLevel: 0.008
-    maxLevel: 5
+    effectPerLevel: 0.01
+    maxLevel: 4
     baseCost: 16000000
     growth: 1.35
     tier: 0
@@ -770,8 +770,8 @@ MonoBehaviour:
   - id: spawn_r1
     kind: 0
     statId: spawn_rate
-    effectPerLevel: 0.4
-    maxLevel: 5
+    effectPerLevel: 0.5
+    maxLevel: 4
     baseCost: 3.6
     growth: 1.35
     tier: 0
@@ -787,8 +787,8 @@ MonoBehaviour:
   - id: spawn_r2
     kind: 0
     statId: spawn_rate
-    effectPerLevel: 0.8
-    maxLevel: 5
+    effectPerLevel: 1
+    maxLevel: 4
     baseCost: 8.4
     growth: 1.35
     tier: 0
@@ -805,8 +805,8 @@ MonoBehaviour:
   - id: spawn_r3
     kind: 0
     statId: spawn_rate
-    effectPerLevel: 0.6
-    maxLevel: 5
+    effectPerLevel: 0.75
+    maxLevel: 4
     baseCost: 52
     growth: 1.35
     tier: 0
@@ -823,8 +823,8 @@ MonoBehaviour:
   - id: spawn_r4
     kind: 0
     statId: spawn_rate
-    effectPerLevel: 0.6
-    maxLevel: 5
+    effectPerLevel: 0.75
+    maxLevel: 4
     baseCost: 290
     growth: 1.35
     tier: 0
@@ -841,8 +841,8 @@ MonoBehaviour:
   - id: spawn_r5
     kind: 0
     statId: spawn_rate
-    effectPerLevel: 1
-    maxLevel: 5
+    effectPerLevel: 1.25
+    maxLevel: 4
     baseCost: 1600
     growth: 1.35
     tier: 0
@@ -859,8 +859,8 @@ MonoBehaviour:
   - id: spawn_r6
     kind: 0
     statId: spawn_rate
-    effectPerLevel: 1
-    maxLevel: 5
+    effectPerLevel: 1.25
+    maxLevel: 4
     baseCost: 7900
     growth: 1.35
     tier: 0
@@ -877,8 +877,8 @@ MonoBehaviour:
   - id: spawn_r7
     kind: 0
     statId: spawn_rate
-    effectPerLevel: 1.6
-    maxLevel: 5
+    effectPerLevel: 2
+    maxLevel: 4
     baseCost: 68000
     growth: 1.35
     tier: 0
@@ -895,8 +895,8 @@ MonoBehaviour:
   - id: spawn_r8
     kind: 0
     statId: spawn_rate
-    effectPerLevel: 1.6
-    maxLevel: 5
+    effectPerLevel: 2
+    maxLevel: 4
     baseCost: 290000
     growth: 1.35
     tier: 0
@@ -913,8 +913,8 @@ MonoBehaviour:
   - id: spawn_r9
     kind: 0
     statId: spawn_rate
-    effectPerLevel: 2.4
-    maxLevel: 5
+    effectPerLevel: 3
+    maxLevel: 4
     baseCost: 3000000
     growth: 1.35
     tier: 0
@@ -931,8 +931,8 @@ MonoBehaviour:
   - id: spawn_r10
     kind: 0
     statId: spawn_rate
-    effectPerLevel: 2.4
-    maxLevel: 5
+    effectPerLevel: 3
+    maxLevel: 4
     baseCost: 16000000
     growth: 1.35
     tier: 0
@@ -967,8 +967,8 @@ MonoBehaviour:
   - id: cap_r2
     kind: 0
     statId: dust_cap
-    effectPerLevel: 40
-    maxLevel: 5
+    effectPerLevel: 50
+    maxLevel: 4
     baseCost: 8.4
     growth: 1.35
     tier: 0
@@ -985,8 +985,8 @@ MonoBehaviour:
   - id: cap_r4
     kind: 0
     statId: dust_cap
-    effectPerLevel: 60
-    maxLevel: 5
+    effectPerLevel: 75
+    maxLevel: 4
     baseCost: 290
     growth: 1.35
     tier: 0
@@ -1003,8 +1003,8 @@ MonoBehaviour:
   - id: cap_r6
     kind: 0
     statId: dust_cap
-    effectPerLevel: 120
-    maxLevel: 5
+    effectPerLevel: 150
+    maxLevel: 4
     baseCost: 7900
     growth: 1.35
     tier: 0
@@ -1021,8 +1021,8 @@ MonoBehaviour:
   - id: cap_r8
     kind: 0
     statId: dust_cap
-    effectPerLevel: 200
-    maxLevel: 5
+    effectPerLevel: 250
+    maxLevel: 4
     baseCost: 290000
     growth: 1.35
     tier: 0
@@ -1039,8 +1039,8 @@ MonoBehaviour:
   - id: cap_r10
     kind: 0
     statId: dust_cap
-    effectPerLevel: 260
-    maxLevel: 5
+    effectPerLevel: 325
+    maxLevel: 4
     baseCost: 16000000
     growth: 1.35
     tier: 0
@@ -1129,8 +1129,8 @@ MonoBehaviour:
   - id: chance_medium_r4
     kind: 0
     statId: dust_chance
-    effectPerLevel: 0.024
-    maxLevel: 5
+    effectPerLevel: 0.03
+    maxLevel: 4
     baseCost: 290
     growth: 1.35
     tier: 0
@@ -1165,8 +1165,8 @@ MonoBehaviour:
   - id: chance_large_r6
     kind: 0
     statId: dust_chance
-    effectPerLevel: 0.012
-    maxLevel: 5
+    effectPerLevel: 0.015
+    maxLevel: 4
     baseCost: 7900
     growth: 1.35
     tier: 0
@@ -1201,8 +1201,8 @@ MonoBehaviour:
   - id: chance_crystal_r8
     kind: 0
     statId: dust_chance
-    effectPerLevel: 0.008
-    maxLevel: 5
+    effectPerLevel: 0.01
+    maxLevel: 4
     baseCost: 290000
     growth: 1.35
     tier: 0
@@ -1237,8 +1237,8 @@ MonoBehaviour:
   - id: chance_interstellar_r10
     kind: 0
     statId: dust_chance
-    effectPerLevel: 0.008
-    maxLevel: 5
+    effectPerLevel: 0.01
+    maxLevel: 4
     baseCost: 16000000
     growth: 1.35
     tier: 0
@@ -1453,8 +1453,8 @@ MonoBehaviour:
   - id: pull_r1
     kind: 0
     statId: pull_accel
-    effectPerLevel: 0.04
-    maxLevel: 5
+    effectPerLevel: 0.05
+    maxLevel: 4
     baseCost: 3.6
     growth: 1.35
     tier: 0
@@ -1470,8 +1470,8 @@ MonoBehaviour:
   - id: pull_r2
     kind: 0
     statId: pull_accel
-    effectPerLevel: 0.04
-    maxLevel: 5
+    effectPerLevel: 0.05
+    maxLevel: 4
     baseCost: 8.4
     growth: 1.35
     tier: 0
@@ -1488,8 +1488,8 @@ MonoBehaviour:
   - id: pull_r3
     kind: 0
     statId: pull_accel
-    effectPerLevel: 0.06
-    maxLevel: 5
+    effectPerLevel: 0.075
+    maxLevel: 4
     baseCost: 52
     growth: 1.35
     tier: 0
@@ -1506,8 +1506,8 @@ MonoBehaviour:
   - id: pull_r4
     kind: 0
     statId: pull_accel
-    effectPerLevel: 0.06
-    maxLevel: 5
+    effectPerLevel: 0.075
+    maxLevel: 4
     baseCost: 290
     growth: 1.35
     tier: 0
@@ -1524,8 +1524,8 @@ MonoBehaviour:
   - id: pull_r5
     kind: 0
     statId: pull_accel
-    effectPerLevel: 0.08
-    maxLevel: 5
+    effectPerLevel: 0.1
+    maxLevel: 4
     baseCost: 1600
     growth: 1.35
     tier: 0
@@ -1542,8 +1542,8 @@ MonoBehaviour:
   - id: pull_r6
     kind: 0
     statId: pull_accel
-    effectPerLevel: 0.08
-    maxLevel: 5
+    effectPerLevel: 0.1
+    maxLevel: 4
     baseCost: 7900
     growth: 1.35
     tier: 0
@@ -1560,8 +1560,8 @@ MonoBehaviour:
   - id: pull_r7
     kind: 0
     statId: pull_accel
-    effectPerLevel: 0.1
-    maxLevel: 5
+    effectPerLevel: 0.125
+    maxLevel: 4
     baseCost: 68000
     growth: 1.35
     tier: 0
@@ -1578,8 +1578,8 @@ MonoBehaviour:
   - id: pull_r8
     kind: 0
     statId: pull_accel
-    effectPerLevel: 0.1
-    maxLevel: 5
+    effectPerLevel: 0.125
+    maxLevel: 4
     baseCost: 290000
     growth: 1.35
     tier: 0
@@ -1596,8 +1596,8 @@ MonoBehaviour:
   - id: pull_r9
     kind: 0
     statId: pull_accel
-    effectPerLevel: 0.12
-    maxLevel: 5
+    effectPerLevel: 0.15
+    maxLevel: 4
     baseCost: 3000000
     growth: 1.35
     tier: 0
@@ -1614,8 +1614,8 @@ MonoBehaviour:
   - id: pull_r10
     kind: 0
     statId: pull_accel
-    effectPerLevel: 0.12
-    maxLevel: 5
+    effectPerLevel: 0.15
+    maxLevel: 4
     baseCost: 16000000
     growth: 1.35
     tier: 0
@@ -1632,8 +1632,8 @@ MonoBehaviour:
   - id: radius_r2
     kind: 0
     statId: gravity_radius
-    effectPerLevel: 0.0196
-    maxLevel: 5
+    effectPerLevel: 0.0245
+    maxLevel: 4
     baseCost: 8.4
     growth: 1.35
     tier: 0
@@ -1650,8 +1650,8 @@ MonoBehaviour:
   - id: radius_r3
     kind: 0
     statId: gravity_radius
-    effectPerLevel: 0.014000000000000002
-    maxLevel: 5
+    effectPerLevel: 0.0175
+    maxLevel: 4
     baseCost: 52
     growth: 1.35
     tier: 0
@@ -1668,8 +1668,8 @@ MonoBehaviour:
   - id: radius_r4
     kind: 0
     statId: gravity_radius
-    effectPerLevel: 0.014000000000000002
-    maxLevel: 5
+    effectPerLevel: 0.0175
+    maxLevel: 4
     baseCost: 290
     growth: 1.35
     tier: 0
@@ -1686,8 +1686,8 @@ MonoBehaviour:
   - id: radius_r5
     kind: 0
     statId: gravity_radius
-    effectPerLevel: 0.0182
-    maxLevel: 5
+    effectPerLevel: 0.02275
+    maxLevel: 4
     baseCost: 1600
     growth: 1.35
     tier: 0
@@ -1704,8 +1704,8 @@ MonoBehaviour:
   - id: radius_r6
     kind: 0
     statId: gravity_radius
-    effectPerLevel: 0.0196
-    maxLevel: 5
+    effectPerLevel: 0.0245
+    maxLevel: 4
     baseCost: 7900
     growth: 1.35
     tier: 0
@@ -1722,8 +1722,8 @@ MonoBehaviour:
   - id: radius_r7
     kind: 0
     statId: gravity_radius
-    effectPerLevel: 0.0196
-    maxLevel: 5
+    effectPerLevel: 0.0245
+    maxLevel: 4
     baseCost: 68000
     growth: 1.35
     tier: 0
@@ -1740,8 +1740,8 @@ MonoBehaviour:
   - id: radius_r8
     kind: 0
     statId: gravity_radius
-    effectPerLevel: 0.0224
-    maxLevel: 5
+    effectPerLevel: 0.028
+    maxLevel: 4
     baseCost: 290000
     growth: 1.35
     tier: 0
@@ -1758,8 +1758,8 @@ MonoBehaviour:
   - id: radius_r9
     kind: 0
     statId: gravity_radius
-    effectPerLevel: 0.0252
-    maxLevel: 5
+    effectPerLevel: 0.0315
+    maxLevel: 4
     baseCost: 3000000
     growth: 1.35
     tier: 0
@@ -1776,8 +1776,8 @@ MonoBehaviour:
   - id: radius_r10
     kind: 0
     statId: gravity_radius
-    effectPerLevel: 0.0294
-    maxLevel: 5
+    effectPerLevel: 0.03675
+    maxLevel: 4
     baseCost: 16000000
     growth: 1.35
     tier: 0
@@ -1938,8 +1938,8 @@ MonoBehaviour:
   - id: time_r1
     kind: 0
     statId: run_time
-    effectPerLevel: 1.8
-    maxLevel: 5
+    effectPerLevel: 2.25
+    maxLevel: 4
     baseCost: 3.6
     growth: 1.35
     tier: 0
@@ -1955,8 +1955,8 @@ MonoBehaviour:
   - id: time_r2
     kind: 0
     statId: run_time
-    effectPerLevel: 0.9
-    maxLevel: 5
+    effectPerLevel: 1.125
+    maxLevel: 4
     baseCost: 8.4
     growth: 1.35
     tier: 0
@@ -1973,8 +1973,8 @@ MonoBehaviour:
   - id: time_r3
     kind: 0
     statId: run_time
-    effectPerLevel: 0.9
-    maxLevel: 5
+    effectPerLevel: 1.125
+    maxLevel: 4
     baseCost: 52
     growth: 1.35
     tier: 0
@@ -1991,8 +1991,8 @@ MonoBehaviour:
   - id: time_r4
     kind: 0
     statId: run_time
-    effectPerLevel: 0.9
-    maxLevel: 5
+    effectPerLevel: 1.125
+    maxLevel: 4
     baseCost: 290
     growth: 1.35
     tier: 0
@@ -2009,8 +2009,8 @@ MonoBehaviour:
   - id: time_r5
     kind: 0
     statId: run_time
-    effectPerLevel: 0.9
-    maxLevel: 5
+    effectPerLevel: 1.125
+    maxLevel: 4
     baseCost: 1600
     growth: 1.35
     tier: 0
@@ -2027,8 +2027,8 @@ MonoBehaviour:
   - id: time_r6
     kind: 0
     statId: run_time
-    effectPerLevel: 0.9
-    maxLevel: 5
+    effectPerLevel: 1.125
+    maxLevel: 4
     baseCost: 7900
     growth: 1.35
     tier: 0
@@ -2045,8 +2045,8 @@ MonoBehaviour:
   - id: time_r7
     kind: 0
     statId: run_time
-    effectPerLevel: 0.9
-    maxLevel: 5
+    effectPerLevel: 1.125
+    maxLevel: 4
     baseCost: 68000
     growth: 1.35
     tier: 0
@@ -2063,8 +2063,8 @@ MonoBehaviour:
   - id: time_r8
     kind: 0
     statId: run_time
-    effectPerLevel: 0.9
-    maxLevel: 5
+    effectPerLevel: 1.125
+    maxLevel: 4
     baseCost: 290000
     growth: 1.35
     tier: 0
@@ -2081,8 +2081,8 @@ MonoBehaviour:
   - id: time_r9
     kind: 0
     statId: run_time
-    effectPerLevel: 0.9
-    maxLevel: 5
+    effectPerLevel: 1.125
+    maxLevel: 4
     baseCost: 3000000
     growth: 1.35
     tier: 0
@@ -2099,8 +2099,8 @@ MonoBehaviour:
   - id: time_r10
     kind: 0
     statId: run_time
-    effectPerLevel: 0.9
-    maxLevel: 5
+    effectPerLevel: 1.125
+    maxLevel: 4
     baseCost: 16000000
     growth: 1.35
     tier: 0
@@ -2117,8 +2117,8 @@ MonoBehaviour:
   - id: time_side_r2
     kind: 0
     statId: run_time
-    effectPerLevel: 0.9
-    maxLevel: 5
+    effectPerLevel: 1.125
+    maxLevel: 4
     baseCost: 8.4
     growth: 1.35
     tier: 0
@@ -2135,8 +2135,8 @@ MonoBehaviour:
   - id: time_side_r3
     kind: 0
     statId: run_time
-    effectPerLevel: 0.9
-    maxLevel: 5
+    effectPerLevel: 1.125
+    maxLevel: 4
     baseCost: 52
     growth: 1.35
     tier: 0
@@ -2153,8 +2153,8 @@ MonoBehaviour:
   - id: time_side_r4
     kind: 0
     statId: run_time
-    effectPerLevel: 0.9
-    maxLevel: 5
+    effectPerLevel: 1.125
+    maxLevel: 4
     baseCost: 290
     growth: 1.35
     tier: 0
@@ -2171,8 +2171,8 @@ MonoBehaviour:
   - id: time_side_r5
     kind: 0
     statId: run_time
-    effectPerLevel: 0.9
-    maxLevel: 5
+    effectPerLevel: 1.125
+    maxLevel: 4
     baseCost: 1600
     growth: 1.35
     tier: 0
@@ -2189,8 +2189,8 @@ MonoBehaviour:
   - id: time_side_r6
     kind: 0
     statId: run_time
-    effectPerLevel: 0.9
-    maxLevel: 5
+    effectPerLevel: 1.125
+    maxLevel: 4
     baseCost: 7900
     growth: 1.35
     tier: 0
@@ -2207,8 +2207,8 @@ MonoBehaviour:
   - id: time_side_r7
     kind: 0
     statId: run_time
-    effectPerLevel: 0.9
-    maxLevel: 5
+    effectPerLevel: 1.125
+    maxLevel: 4
     baseCost: 68000
     growth: 1.35
     tier: 0
@@ -2225,8 +2225,8 @@ MonoBehaviour:
   - id: time_side_r8
     kind: 0
     statId: run_time
-    effectPerLevel: 0.9
-    maxLevel: 5
+    effectPerLevel: 1.125
+    maxLevel: 4
     baseCost: 290000
     growth: 1.35
     tier: 0
@@ -2243,8 +2243,8 @@ MonoBehaviour:
   - id: time_side_r9
     kind: 0
     statId: run_time
-    effectPerLevel: 0.9
-    maxLevel: 5
+    effectPerLevel: 1.125
+    maxLevel: 4
     baseCost: 3000000
     growth: 1.35
     tier: 0
@@ -2261,8 +2261,8 @@ MonoBehaviour:
   - id: time_side_r10
     kind: 0
     statId: run_time
-    effectPerLevel: 0.9
-    maxLevel: 5
+    effectPerLevel: 1.125
+    maxLevel: 4
     baseCost: 16000000
     growth: 1.35
     tier: 0
@@ -2279,8 +2279,8 @@ MonoBehaviour:
   - id: ramp_r2
     kind: 0
     statId: spawn_ramp
-    effectPerLevel: 0.04
-    maxLevel: 5
+    effectPerLevel: 0.05
+    maxLevel: 4
     baseCost: 8.4
     growth: 1.35
     tier: 0
@@ -2297,8 +2297,8 @@ MonoBehaviour:
   - id: ramp_r4
     kind: 0
     statId: spawn_ramp
-    effectPerLevel: 0.04
-    maxLevel: 5
+    effectPerLevel: 0.05
+    maxLevel: 4
     baseCost: 290
     growth: 1.35
     tier: 0
@@ -2315,8 +2315,8 @@ MonoBehaviour:
   - id: ramp_r6
     kind: 0
     statId: spawn_ramp
-    effectPerLevel: 0.04
-    maxLevel: 5
+    effectPerLevel: 0.05
+    maxLevel: 4
     baseCost: 7900
     growth: 1.35
     tier: 0
@@ -2333,8 +2333,8 @@ MonoBehaviour:
   - id: ramp_r8
     kind: 0
     statId: spawn_ramp
-    effectPerLevel: 0.04
-    maxLevel: 5
+    effectPerLevel: 0.05
+    maxLevel: 4
     baseCost: 290000
     growth: 1.35
     tier: 0
@@ -2351,8 +2351,8 @@ MonoBehaviour:
   - id: ramp_r10
     kind: 0
     statId: spawn_ramp
-    effectPerLevel: 0.04
-    maxLevel: 5
+    effectPerLevel: 0.05
+    maxLevel: 4
     baseCost: 16000000
     growth: 1.35
     tier: 0
@@ -2476,8 +2476,8 @@ MonoBehaviour:
   - id: crystal_power_r3
     kind: 0
     statId: ability_power
-    effectPerLevel: 0.06
-    maxLevel: 5
+    effectPerLevel: 0.075
+    maxLevel: 4
     baseCost: 52
     growth: 1.35
     tier: 0
@@ -2799,14 +2799,14 @@ MonoBehaviour:
     enabled: 1
   ringCostMult:
   - 1
-  - 2.5
-  - 3.1
-  - 2.1
-  - 1.2
-  - 1.9
-  - 3.9
-  - 3.7
-  - 11.5
-  - 3.8
-  - 8.4
+  - 1.1
+  - 1.3
+  - 0.6
+  - 0.58
+  - 1.15
+  - 4.4
+  - 2.9
+  - 15.6
+  - 34
+  - 80
   - 1

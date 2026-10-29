@@ -14,8 +14,30 @@ namespace Incremental
         /// the stamina fields are gone from the run stats and a run that ran out ends as "time" instead of "stamina".
         /// 5: skill tree v2 (29, Q9): the tree is reset and what was spent on it is given back.
         /// 6: the rule nodes of 29 §10.1 left the tree; what was spent on them is given back, the rest of the tree stays.
+        /// 7: 28 §7.3-6 (16th pass): the stat lines went from 5 to 4 levels a node, each level worth 5/4 as much.
         /// </summary>
-        public const int CurrentVersion = 6;
+        public const int CurrentVersion = 7;
+
+        /// <summary>
+        /// v6 → v7: ids of the nodes whose levels went from 5 to 4 (the stat lines of SkillTreeSeed with LineLevels, the
+        /// dust kind chances and crystal power). Prefixes, so every ring of a line counts; the endless ring 11 nodes of
+        /// sale and spawn kept their unlimited levels and are left out.
+        /// </summary>
+        public static readonly string[] RescaledInV7Prefixes =
+            { "sale_r", "thr_r", "spawn_r", "cap_r", "pull_r", "radius_r", "time_r", "time_side_r", "ramp_r", "chance_", "crystal_power_r3" };
+
+        static readonly string[] EndlessIds = { "sale_r11", "spawn_r11" };
+
+        public static bool RescaledInV7(string id)
+        {
+            if (string.IsNullOrEmpty(id) || System.Array.IndexOf(EndlessIds, id) >= 0) return false;
+            foreach (var p in RescaledInV7Prefixes)
+                if (id.StartsWith(p, System.StringComparison.Ordinal)) return true;
+            return false;
+        }
+
+        /// <summary>v6 → v7: a level of 5 becomes 4, and every other level the nearest share of it (round(level × 4 / 5)).</summary>
+        public static int RescaleLevelV7(int level) => level <= 0 ? level : System.Math.Min(4, (int)System.Math.Round(level * 4.0 / 5.0, System.MidpointRounding.AwayFromZero));
 
         /// <summary>
         /// 29 §10.1 (14th pass): the rule nodes taken out of the tree. Their effect code stays, so a later pass may put one
@@ -76,7 +98,12 @@ namespace Incremental
                 ToV6(d, treeV5);
                 d.version = 6;
             }
-            // Future steps: if (d.version == 6) { ...; d.version = 7; }
+            if (d.version == 6)
+            {
+                ToV7(d);
+                d.version = 7;
+            }
+            // Future steps: if (d.version == 7) { ...; d.version = 8; }
 
             if (d.version > CurrentVersion)
                 Debug.LogWarning($"[Save] save version {d.version} is newer than this build ({CurrentVersion}); loading what is known.");
@@ -180,6 +207,25 @@ namespace Incremental
                 Debug.LogWarning("[Save] v5 -> v6 (29 §10.1): no v5 tree table to price the refund with; the removed rule nodes are dropped and nothing is given back.");
             Debug.Log($"[Save] v5 -> v6 (rule nodes removed, 29 §10.1): {levels} levels of {string.Join(", ", RemovedInV6)} refunded for " +
                       $"{refund:F0} ({Fmt.Num(refund)}); currency {Fmt.Num(before)} -> {Fmt.Num(m.currency)}");
+        }
+
+        /// <summary>
+        /// v6 → v7 (28 §7.3-6): the stat lines went from 5 to 4 levels a node with the same line total, so a full node
+        /// (5) stays full (4) and gives what it gave; a node bought part way keeps about the same share of its line. Nothing
+        /// is refunded: the money spent on a level that rounds away is small, and the line still pays out its share.
+        /// </summary>
+        static void ToV7(SaveData d)
+        {
+            if (d.meta == null || d.meta.upgradeLevels == null) return;
+            int changed = 0;
+            foreach (var l in d.meta.upgradeLevels)
+            {
+                if (l == null || !RescaledInV7(l.id)) continue;
+                int to = RescaleLevelV7(l.level);
+                if (to != l.level) changed++;
+                l.level = to;
+            }
+            Debug.Log($"[Save] v6 -> v7 (stat lines 5 -> 4 levels, 28 §7.3-6): {changed} node levels rescaled");
         }
 
         /// <summary>Replaces missing collections with empty ones and clamps impossible values.</summary>
