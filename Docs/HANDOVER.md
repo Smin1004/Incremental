@@ -45,6 +45,7 @@
 > - **10/18:** 13차 스킬트리 v2 완료([Reports/TreeV2.md](Reports/TreeV2.md)). 규칙 노드를 개발자 회신대로 13개로 정리(29 §10, 시간은 빡빡하게). 다음 프롬프트 [Prompts/Proto14_Rules.md](Prompts/Proto14_Rules.md) → 개발자 추가 의견 → 밸런스 패스.
 > - **10/21:** 14차 완료(규칙 13개, 29 §10.5). 개발자 선택으로 15차 [Prompts/Proto15.md](Prompts/Proto15.md): 먼지 생성원 S1~S4, 시간 노드 쪼개기, 유성 이펙트, 자동 구매 디버그 키 `P`(노드 155개). 그다음 밸런스 패스.
 > - **10/29:** 15차와 피드백 완료, 푸시(`c96d8ac`). **다음 프롬프트 [Prompts/Proto16_Balance.md](Prompts/Proto16_Balance.md)**: 마지막 밸런스 패스(28 §7). 그 뒤 개발자 40분 측정 플레이(28 §4) → 사운드·주스·타이틀(D23).
+> - **11/2:** 16차 밸런스 패스 완료([Reports/Balance.md](Reports/Balance.md)), 개발자 측정 플레이는 밀림. 그동안 **[Prompts/Proto17_Sound.md](Prompts/Proto17_Sound.md)**(사운드와 타이틀, 30). 측정 플레이 결과가 오면 링 비용 2차 조정.
 > - **개발 방향 D20:** 몰아침은 빈도와 숫자로 만들고, 화면을 한꺼번에 덮는 연출은 넣지 않는다.
 
 ### 2.1 깃
