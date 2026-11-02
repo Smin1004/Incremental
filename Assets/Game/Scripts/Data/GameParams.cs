@@ -363,8 +363,9 @@ namespace Incremental
                  "(1 + sum x min(1, run seconds / this))).")]
         public double spawnRampSec = 60;
         [Tooltip("W4 (28 §7.2): how the spawn multipliers of one tick stack (refill boost, S4 ramp, D5 pulse, A5 aftermath). " +
-                 "Multiply = their product (x34.9 at ring 11); Add = 1 + the sum of (multiplier - 1).")]
-        public SpawnMultStacking spawnMultStacking = SpawnMultStacking.Add;
+                 "Multiply = their product (x34.9 at ring 11); Add = 1 + the sum of (multiplier - 1). 16th pass: the developer chose " +
+                 "Multiply (ring 11 income +14%, build fps -8%, Reports/Balance.md §5); the ring costs are tuned for it.")]
+        public SpawnMultStacking spawnMultStacking = SpawnMultStacking.Multiply;
         public double bundleSizeGrowth = 0.12;
         public double bundleSizeMax = 2.0;
         public double bundlePopMult = 1.6;

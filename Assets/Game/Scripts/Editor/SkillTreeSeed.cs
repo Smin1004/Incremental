@@ -119,7 +119,8 @@ namespace Incremental.EditorTools
 
         /// <summary>
         /// Per-ring cost multiplier (index = ring), the only knob turned to pace rings (12 §7). 16th pass (28 §7.3-1):
-        /// tuned by bot playthroughs from a new game to 5-7 runs in every ring 1-10 (Reports/Balance.md §1). Ring 11 has
+        /// tuned by bot playthroughs from a new game to 5-7 runs in every ring 1-10, spawn multipliers stacked by Multiply
+        /// (Reports/Balance.md §1, §11). Ring 11 has
         /// only the endless nodes, the dust mass node and the black hole nodes, bought after the ending.
         /// </summary>
         public static double[] RingCostMult()
@@ -130,13 +131,13 @@ namespace Incremental.EditorTools
             m[1] = 1.15;
             m[2] = 1.25;
             m[3] = 0.65;
-            m[4] = 0.58;
+            m[4] = 0.62;
             m[5] = 1.15;
             m[6] = 4.6;
             m[7] = 2.9;
-            m[8] = 17;
-            m[9] = 34;
-            m[10] = 85;
+            m[8] = 19;
+            m[9] = 38;
+            m[10] = 95;
             return m;
         }
 

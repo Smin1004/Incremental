@@ -493,7 +493,7 @@ namespace Incremental.Tests
             {
                 double mult = t.RingCostMult(ring);
                 Assert.Greater(mult, 0, "ring " + ring);
-                // 16th pass: rings 8-10 are 17 / 34 / 85 against the week 6 I_k (Week6Tests.RingCostMult_IsTheOnlyPerRingKnob_AndStaysSane).
+                // 16th pass: rings 8-10 are 19 / 38 / 95 against the week 6 I_k (Week6Tests.RingCostMult_IsTheOnlyPerRingKnob_AndStaysSane).
                 Assert.LessOrEqual(mult, 100, "ring " + ring + ": a multiplier this large means the measured I_k is wrong, not the pacing");
             }
         }

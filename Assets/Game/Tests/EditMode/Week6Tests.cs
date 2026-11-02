@@ -523,8 +523,8 @@ namespace Incremental.Tests
             {
                 Assert.Greater(mult, 0.0);
                 // 22 §8 changed the growth axes without re-measuring I_k, so the multipliers carry that difference too.
-                // 16th pass (28 §7.3-1): tree v2 and the abilities moved the late rings further, rings 8-10 need 17, 34
-                // and 85 (Reports/Balance.md); folding them into MeasuredIncome is left to the planner.
+                // 16th pass (28 §7.3-1): tree v2 and the abilities moved the late rings further, rings 8-10 need 19, 38
+                // and 95 (Reports/Balance.md); folding them into MeasuredIncome is left to the planner.
                 Assert.That(mult, Is.InRange(0.3, 100.0), "a multiplier this far from 1 means the measured I_k is wrong");
             }
         }

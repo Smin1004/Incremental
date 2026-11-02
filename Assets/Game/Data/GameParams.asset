@@ -169,7 +169,7 @@ MonoBehaviour:
     aftermathSec: 6
     aftermathSpawnMult: 4
   spawnRampSec: 60
-  spawnMultStacking: 0
+  spawnMultStacking: 1
   bundleSizeGrowth: 0.12
   bundleSizeMax: 2
   bundlePopMult: 1.6
