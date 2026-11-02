@@ -65,6 +65,8 @@ namespace Incremental
         public AbilityTable abilityTable;
         [Tooltip("The look of the UI: fonts, palette, shapes, animation times (26 §4).")]
         public UITheme uiTheme;
+        [Tooltip("30: every sound, synthesized at start. Without it the game is silent.")]
+        public SoundTable soundTable;
 
         [Header("Render")]
         public Material unlitMaterial;
@@ -114,6 +116,8 @@ namespace Incremental
         public PlanetPool Planets { get; private set; }
         /// <summary>24: the special abilities of the run, ticked right before the dust.</summary>
         public AbilitySystem Abilities { get; private set; }
+        /// <summary>30: the sounds and the music.</summary>
+        public SoundSystem Sound { get; private set; }
         public PerfBench Perf { get; private set; }
         /// <summary>26 §4: fonts, shape materials and the visual direction the UI is drawn in.</summary>
         public UIStyle Ui { get; private set; }
@@ -402,6 +406,11 @@ namespace Incremental
             abilitiesGo.transform.SetParent(transform, false);
             Abilities = abilitiesGo.AddComponent<AbilitySystem>();
             Abilities.Init(this);
+
+            var soundGo = new GameObject("Sound");
+            soundGo.transform.SetParent(transform, false);
+            Sound = soundGo.AddComponent<SoundSystem>();
+            Sound.Init(this, soundTable);
 
             var supernovaGo = new GameObject("SupernovaRun");
             supernovaGo.transform.SetParent(transform, false);
@@ -994,6 +1003,7 @@ namespace Incremental
                     if (def == null || keep < Threshold(def)) break;
                     Run.crossedTier = t;
                 }
+            if (!ending) Sound.OnBody(tier.tier, count, bundle);
             PlanetCreated?.Invoke(tier);
         }
 
@@ -1017,6 +1027,7 @@ namespace Incremental
             toggleHeld = false;
             Save();
             LogRun(rec);
+            if (reason == EndReason.TimeUp) Sound.OnRunEnd();
             if (showResult) RunEnded?.Invoke(rec);
         }
 
@@ -1124,6 +1135,7 @@ namespace Incremental
             bool first = !AnyLevel(Meta);
             if (!Shop.Buy(nodeTable, Meta, nodeId)) return false;
             Save();
+            Sound.OnBuy(node, node != null ? Meta.GetLevel(node.id) : 0);
             // 28 §4: every gate, and the very first purchase of the game, goes into the progress log.
             if (node != null && node.IsGate) ProgressLogger.Write(DataDir, "gate", nodeId, Meta, before, cost);
             else if (first) ProgressLogger.Write(DataDir, "first_purchase", nodeId, Meta, before, cost);

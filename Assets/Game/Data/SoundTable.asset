@@ -1,0 +1,609 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2ad09917548047249b6ce66b9917189e, type: 3}
+  m_Name: SoundTable
+  m_EditorClassIdentifier: 
+  masterGain: 0.8
+  sfxGain: 1
+  uiGain: 0.8
+  bgmGain: 1
+  duckAttackSec: 0.08
+  duckReleaseSec: 1.2
+  poolSize: 24
+  logPlays: 0
+  completeScale:
+  - 0
+  - 2
+  - 4
+  - 7
+  - 9
+  completeTopDegree: 5
+  completeDegreesPerTier: 1
+  completeDegreeSpread: 2
+  completeVolumePerTier: 0.06
+  bundleThresholds:
+  - 3
+  - 10
+  - 30
+  bundleDegrees: 020000000400000007000000
+  bundleArpSec: 0.06
+  buyPitchPerLevel: 1
+  buyPitchMax: 12
+  holdDrone:
+    baseHz: 55
+    topRatio: 2
+    semisPerTier: 0.5
+    detuneCents: 9
+    subMix: 0.55
+    lowpassLoHz: 160
+    lowpassHiHz: 1400
+    gain: 0.14
+    attackSec: 0.25
+    releaseSec: 0.35
+    lfoHz: 0
+    lfoDepth: 0
+  blackHoleDrone:
+    baseHz: 36.7
+    topRatio: 1
+    semisPerTier: 0
+    detuneCents: 14
+    subMix: 0.7
+    lowpassLoHz: 220
+    lowpassHiHz: 220
+    gain: 0.3
+    attackSec: 0.4
+    releaseSec: 0.3
+    lfoHz: 0.35
+    lfoDepth: 0.015
+  rain:
+    grainHzMin: 2500
+    grainHzMax: 7000
+    grainSec: 0.025
+    maxGrainsPerSec: 120
+    capturedForHalf: 300
+    gainLo: 0.05
+    gainHi: 0.12
+    smoothingSec: 0.25
+    highpassHz: 1500
+  blackHoleDuck: 0.7
+  bgmDraft: 1
+  bgmSwitchFadeSec: 0.4
+  bgm:
+  - id: draft1
+    note: "\uB0AE\uC740 \uB4DC\uB860 + \uB290\uB9B0 \uD654\uC74C. \uB9C1 4\uBD80\uD130
+      \uD654\uC74C, \uB9C1 8\uBD80\uD130 \uC544\uC8FC \uC791\uC740 \uBC18\uC9DD\uC784"
+    gain: 0.3
+    rootHz: 65.41
+    droneGain: 0.55
+    droneLowpassHz: 260
+    droneFromRing: 1
+    chordGain: 0.35
+    chordWave: 1
+    chordSec: 10
+    chordFadeSec: 4
+    chordRoots:
+    - 12
+    - 9
+    - 5
+    - 7
+    chordShape:
+    - 0
+    - 7
+    - 14
+    chordDetuneCents: 5
+    chordLowpassHz: 700
+    chordFromRing: 4
+    sparkleGain: 0.08
+    sparklePerSec: 0.25
+    sparkleSemis: 48
+    sparkleDecaySec: 1.6
+    sparkleFromRing: 8
+    echoSec: 0.6
+    echoFeedback: 0.55
+    echoMix: 0.3
+    echoStereoRatio: 1.33
+    ringBrightness:
+    - 0.6
+    - 0.65
+    - 0.7
+    - 0.8
+    - 0.9
+    - 1
+    - 1.1
+    - 1.25
+    - 1.4
+    - 1.6
+    - 1.8
+  - id: draft2
+    note: "\uD328\uB4DC + \uB192\uC740 \uBC18\uC9DD\uC784. \uB9C1 6\uBD80\uD130 \uB0AE\uC740
+      \uB4DC\uB860"
+    gain: 0.3
+    rootHz: 65.41
+    droneGain: 0.3
+    droneLowpassHz: 220
+    droneFromRing: 6
+    chordGain: 0.45
+    chordWave: 2
+    chordSec: 7
+    chordFadeSec: 3
+    chordRoots:
+    - 12
+    - 17
+    - 9
+    - 14
+    chordShape:
+    - 0
+    - 4
+    - 7
+    - 14
+    chordDetuneCents: 12
+    chordLowpassHz: 650
+    chordFromRing: 1
+    sparkleGain: 0.22
+    sparklePerSec: 1.4
+    sparkleSemis: 48
+    sparkleDecaySec: 0.9
+    sparkleFromRing: 1
+    echoSec: 0.42
+    echoFeedback: 0.6
+    echoMix: 0.4
+    echoStereoRatio: 1.4
+    ringBrightness:
+    - 0.55
+    - 0.6
+    - 0.7
+    - 0.75
+    - 0.85
+    - 0.95
+    - 1.05
+    - 1.2
+    - 1.35
+    - 1.5
+    - 1.7
+  sounds:
+  - id: hold_start
+    note: "\uD640\uB4DC \uC2DC\uC791: \uB0AE\uC740 \"\uC6C5\" \uD55C \uBC88"
+    group: 0
+    wave: 0
+    freqHz: 82
+    glideToRatio: 0.75
+    glideSec: 0.35
+    chordSemis: []
+    arpStepSec: 0
+    partialRatios:
+    - 1
+    - 2
+    - 3
+    partialGains:
+    - 1
+    - 0.35
+    - 0.12
+    partialDamp: 6
+    detuneCents: 0
+    noiseMix: 0
+    attackSec: 0.02
+    decaySec: 0.18
+    sustain: 0.3
+    durationSec: 0.2
+    releaseSec: 0.3
+    lowpassHz: 900
+    lowpassEndHz: 0
+    highpassHz: 0
+    echoSec: 0
+    echoFeedback: 0
+    echoMix: 0
+    volume: 0.35
+    pitchJitterSemis: 0.3
+    voices: 2
+    perSecond: 4
+    duck: 0
+    duckHoldSec: 0
+    alsoPlay: 
+  - id: complete
+    note: "\uCC9C\uCCB4 \uC644\uC131: \uC9E7\uC740 \uC885\uC18C\uB9AC, 5\uC74C \uC74C\uACC4.
+      \uD2F0\uC5B4\uAC00 \uB192\uC744\uC218\uB85D \uB0AE\uACE0 \uAE38\uAC8C"
+    group: 0
+    wave: 0
+    freqHz: 523.25
+    glideToRatio: 1
+    glideSec: 0
+    chordSemis: []
+    arpStepSec: 0
+    partialRatios:
+    - 1
+    - 2
+    - 2.76
+    - 5.4
+    partialGains:
+    - 1
+    - 0.3
+    - 0.25
+    - 0.1
+    partialDamp: 3
+    detuneCents: 0
+    noiseMix: 0
+    attackSec: 0.003
+    decaySec: 0.5
+    sustain: 0
+    durationSec: 0.5
+    releaseSec: 0.6
+    lowpassHz: 0
+    lowpassEndHz: 0
+    highpassHz: 0
+    echoSec: 0.28
+    echoFeedback: 0.35
+    echoMix: 0.25
+    volume: 0.32
+    pitchJitterSemis: 0
+    voices: 6
+    perSecond: 6
+    duck: 0
+    duckHoldSec: 0
+    alsoPlay: 
+  - id: bundle
+    note: "\xD7N \uBB36\uC74C: \uC644\uC131\uC74C \uC704\uC5D0 \uC313\uC774\uB294
+      \uD654\uC74C \uC74C \uD558\uB098"
+    group: 0
+    wave: 1
+    freqHz: 523.25
+    glideToRatio: 1
+    glideSec: 0
+    chordSemis: []
+    arpStepSec: 0
+    partialRatios:
+    - 1
+    - 2
+    - 3
+    partialGains:
+    - 1
+    - 0.25
+    - 0.1
+    partialDamp: 2
+    detuneCents: 0
+    noiseMix: 0
+    attackSec: 0.01
+    decaySec: 0.6
+    sustain: 0.1
+    durationSec: 0.6
+    releaseSec: 0.8
+    lowpassHz: 0
+    lowpassEndHz: 0
+    highpassHz: 0
+    echoSec: 0.3
+    echoFeedback: 0.4
+    echoMix: 0.3
+    volume: 0.22
+    pitchJitterSemis: 0
+    voices: 6
+    perSecond: 20
+    duck: 0.25
+    duckHoldSec: 0.5
+    alsoPlay: 
+  - id: crystal_take
+    note: "\uACB0\uC815 \uD68D\uB4DD: \uC62C\uB77C\uAC00\uB294 \uC544\uB974\uD398\uC9C0\uC624"
+    group: 0
+    wave: 0
+    freqHz: 1046.5
+    glideToRatio: 1
+    glideSec: 0
+    chordSemis:
+    - 0
+    - 4
+    - 7
+    - 12
+    - 16
+    arpStepSec: 0.045
+    partialRatios:
+    - 1
+    - 3
+    partialGains:
+    - 1
+    - 0.15
+    partialDamp: 4
+    detuneCents: 0
+    noiseMix: 0
+    attackSec: 0.003
+    decaySec: 0.25
+    sustain: 0
+    durationSec: 0.25
+    releaseSec: 0.3
+    lowpassHz: 0
+    lowpassEndHz: 0
+    highpassHz: 0
+    echoSec: 0.18
+    echoFeedback: 0.3
+    echoMix: 0.25
+    volume: 0.3
+    pitchJitterSemis: 0
+    voices: 2
+    perSecond: 4
+    duck: 0.2
+    duckHoldSec: 0.4
+    alsoPlay: 
+  - id: implode
+    note: "\uC218\uCD95 \uCDA9\uACA9\uD30C: \"\uC6B0\uC6C5\" (\uC544\uB798 \uC26D\uACFC
+      \uAC19\uC774)"
+    group: 0
+    wave: 0
+    freqHz: 120
+    glideToRatio: 0.45
+    glideSec: 0.6
+    chordSemis: []
+    arpStepSec: 0
+    partialRatios:
+    - 1
+    - 2
+    partialGains:
+    - 1
+    - 0.3
+    partialDamp: 3
+    detuneCents: 0
+    noiseMix: 0
+    attackSec: 0.01
+    decaySec: 0.4
+    sustain: 0.3
+    durationSec: 0.4
+    releaseSec: 0.4
+    lowpassHz: 600
+    lowpassEndHz: 0
+    highpassHz: 0
+    echoSec: 0
+    echoFeedback: 0
+    echoMix: 0
+    volume: 0.45
+    pitchJitterSemis: 0
+    voices: 1
+    perSecond: 2
+    duck: 0.35
+    duckHoldSec: 0.6
+    alsoPlay: implode_whoosh
+  - id: implode_whoosh
+    note: "\uC218\uCD95\uC758 \uC26D: \uB192\uC544\uC9C0\uB294 \uC7A1\uC74C"
+    group: 0
+    wave: 4
+    freqHz: 100
+    glideToRatio: 1
+    glideSec: 0
+    chordSemis: []
+    arpStepSec: 0
+    partialRatios: []
+    partialGains: []
+    partialDamp: 0
+    detuneCents: 0
+    noiseMix: 1
+    attackSec: 0.05
+    decaySec: 0.3
+    sustain: 0.2
+    durationSec: 0.35
+    releaseSec: 0.3
+    lowpassHz: 600
+    lowpassEndHz: 6000
+    highpassHz: 300
+    echoSec: 0
+    echoFeedback: 0
+    echoMix: 0
+    volume: 0.25
+    pitchJitterSemis: 0
+    voices: 1
+    perSecond: 2
+    duck: 0
+    duckHoldSec: 0
+    alsoPlay: 
+  - id: blackhole_inhale
+    note: "\uBE14\uB799\uD640 \uB4E4\uC774\uB9C8\uC2EC: \uB0B4\uB824\uAC00\uB294
+      \uC800\uC74C\uACFC \uBE68\uB824 \uB4DC\uB294 \uBC14\uB78C (\uADF8 \uB4A4 \uB4DC\uB860,
+      \uBC29\uCD9C)"
+    group: 0
+    wave: 2
+    freqHz: 110
+    glideToRatio: 0.33
+    glideSec: 0
+    chordSemis: []
+    arpStepSec: 0
+    partialRatios: []
+    partialGains: []
+    partialDamp: 0
+    detuneCents: 15
+    noiseMix: 0.35
+    attackSec: 0.6
+    decaySec: 0.2
+    sustain: 0.8
+    durationSec: 0.85
+    releaseSec: 0.25
+    lowpassHz: 2500
+    lowpassEndHz: 250
+    highpassHz: 0
+    echoSec: 0
+    echoFeedback: 0
+    echoMix: 0
+    volume: 0.4
+    pitchJitterSemis: 0
+    voices: 1
+    perSecond: 1
+    duck: 0.5
+    duckHoldSec: 1
+    alsoPlay: 
+  - id: blackhole_release
+    note: "\uBE14\uB799\uD640 \uBC29\uCD9C: \"\uCF85\""
+    group: 0
+    wave: 0
+    freqHz: 70
+    glideToRatio: 0.5
+    glideSec: 0.4
+    chordSemis: []
+    arpStepSec: 0
+    partialRatios: []
+    partialGains: []
+    partialDamp: 0
+    detuneCents: 0
+    noiseMix: 0.45
+    attackSec: 0.002
+    decaySec: 0.5
+    sustain: 0.2
+    durationSec: 0.5
+    releaseSec: 0.9
+    lowpassHz: 3000
+    lowpassEndHz: 200
+    highpassHz: 0
+    echoSec: 0.22
+    echoFeedback: 0.35
+    echoMix: 0.3
+    volume: 0.6
+    pitchJitterSemis: 0
+    voices: 1
+    perSecond: 1
+    duck: 0.6
+    duckHoldSec: 1
+    alsoPlay: 
+  - id: node_buy
+    note: "\uB178\uB4DC \uAD6C\uB9E4: \uD2F1. \uB808\uBCA8\uC774 \uC624\uB97C\uC218\uB85D
+      \uC870\uAE08 \uB192\uAC8C"
+    group: 1
+    wave: 1
+    freqHz: 1318.5
+    glideToRatio: 1
+    glideSec: 0
+    chordSemis: []
+    arpStepSec: 0
+    partialRatios: []
+    partialGains: []
+    partialDamp: 0
+    detuneCents: 0
+    noiseMix: 0
+    attackSec: 0.001
+    decaySec: 0.04
+    sustain: 0
+    durationSec: 0.04
+    releaseSec: 0.04
+    lowpassHz: 0
+    lowpassEndHz: 0
+    highpassHz: 400
+    echoSec: 0
+    echoFeedback: 0
+    echoMix: 0
+    volume: 0.3
+    pitchJitterSemis: 0.1
+    voices: 4
+    perSecond: 25
+    duck: 0
+    duckHoldSec: 0
+    alsoPlay: 
+  - id: gate
+    note: "\uAD00\uBB38 \uAD6C\uB9E4: \uD070 \uD654\uC74C (\uB113\uC5B4\uC9C0\uB294
+      \uC18C\uB9AC\uC640 \uAC19\uC774)"
+    group: 1
+    wave: 1
+    freqHz: 261.63
+    glideToRatio: 1
+    glideSec: 0
+    chordSemis:
+    - 0
+    - 7
+    - 12
+    - 16
+    - 19
+    - 24
+    arpStepSec: 0.03
+    partialRatios:
+    - 1
+    - 2
+    partialGains:
+    - 1
+    - 0.2
+    partialDamp: 1
+    detuneCents: 6
+    noiseMix: 0
+    attackSec: 0.02
+    decaySec: 1
+    sustain: 0.35
+    durationSec: 1.2
+    releaseSec: 1.6
+    lowpassHz: 0
+    lowpassEndHz: 0
+    highpassHz: 0
+    echoSec: 0.35
+    echoFeedback: 0.45
+    echoMix: 0.3
+    volume: 0.45
+    pitchJitterSemis: 0
+    voices: 1
+    perSecond: 1
+    duck: 0.6
+    duckHoldSec: 2
+    alsoPlay: gate_swell
+  - id: gate_swell
+    note: "\uAD00\uBB38\uC758 \uB113\uC5B4\uC9C0\uB294 \uC18C\uB9AC: \uC5F4\uB9AC\uB294
+      \uC7A1\uC74C"
+    group: 1
+    wave: 4
+    freqHz: 440
+    glideToRatio: 1
+    glideSec: 0
+    chordSemis: []
+    arpStepSec: 0
+    partialRatios: []
+    partialGains: []
+    partialDamp: 0
+    detuneCents: 0
+    noiseMix: 1
+    attackSec: 0.6
+    decaySec: 0.4
+    sustain: 0.5
+    durationSec: 1.2
+    releaseSec: 1.2
+    lowpassHz: 400
+    lowpassEndHz: 5000
+    highpassHz: 200
+    echoSec: 0
+    echoFeedback: 0
+    echoMix: 0
+    volume: 0.2
+    pitchJitterSemis: 0
+    voices: 1
+    perSecond: 1
+    duck: 0
+    duckHoldSec: 0
+    alsoPlay: 
+  - id: run_end
+    note: "\uD310 \uB05D (\uC2DC\uAC04 0): \uB0B4\uB824\uAC00\uB294 \uC74C + \uBC14\uB78C"
+    group: 0
+    wave: 1
+    freqHz: 392
+    glideToRatio: 0.5
+    glideSec: 1.2
+    chordSemis:
+    - 0
+    - 7
+    arpStepSec: 0
+    partialRatios: []
+    partialGains: []
+    partialDamp: 0
+    detuneCents: 8
+    noiseMix: 0.3
+    attackSec: 0.02
+    decaySec: 0.6
+    sustain: 0.5
+    durationSec: 0.9
+    releaseSec: 0.9
+    lowpassHz: 2500
+    lowpassEndHz: 500
+    highpassHz: 0
+    echoSec: 0.3
+    echoFeedback: 0.35
+    echoMix: 0.25
+    volume: 0.4
+    pitchJitterSemis: 0
+    voices: 1
+    perSecond: 1
+    duck: 0.4
+    duckHoldSec: 1.2
+    alsoPlay: 

@@ -74,6 +74,7 @@ namespace Incremental
             float least = (float)(s.gravityRadius * d.rangeMinRadii / p.pixelsPerUnit);
             reach = whole ? farthest : Mathf.Min(farthest, Mathf.Max(byScreen, least));
             pushed = 0;
+            root.Sound.Play(SoundIds.Implode);
             string why = whole ? "last range level: the whole screen"
                 : least > byScreen ? "the least, " + d.rangeMinRadii.ToString("0.##") + " gravity radii; " + (share * 100).ToString("F0") + "% of the half diagonal would be " + (byScreen * p.pixelsPerUnit).ToString("F0") + " px"
                 : (share * 100).ToString("F0") + "% of the screen's half diagonal " + (halfDiagonal * p.pixelsPerUnit).ToString("F0") + " px";

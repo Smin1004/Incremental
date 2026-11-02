@@ -32,6 +32,9 @@ namespace Incremental
     /// of it is saved. The F1 overlay has a second line with the play clock, the ring and the run.
     /// With the F1 overlay on, every key the game receives is also written to the console, which is how to find out
     /// what a keyboard really sends.
+    /// 17th pass, sound (30 §5): M mute on / off (settings.json). Comma / period the previous / next entry of the sound
+    /// board, played at once with its name in a toast. O plays the entry again, baked afresh from the SoundTable (to hear
+    /// an inspector change). I the music draft 1 → 2 → off. The F1 overlay counts the sounds playing.
     /// Web build only (temporary): the browser keeps most F-keys (F5 reload, F11 full screen, F12 dev tools), so each one
     /// also answers to a letter: F1 Q, F2 W, F3 E, F4 A, F5 S, F6 D, F7 F, F8 G, Shift+F9 Shift+Z, Shift+F10 Shift+C,
     /// F11 V, F12 L.
@@ -495,6 +498,14 @@ namespace Incremental
                 if (kb.bKey.wasPressedThisFrame) ToggleBackdrop();
                 if (kb.nKey.wasPressedThisFrame) CycleLenses();
                 if (kb.jKey.wasPressedThisFrame) CycleEffects();
+                if (root.Sound != null)
+                {
+                    if (kb.mKey.wasPressedThisFrame) root.Sound.ToggleMute();
+                    if (kb.commaKey.wasPressedThisFrame) root.Sound.BoardStep(-1);
+                    if (kb.periodKey.wasPressedThisFrame) root.Sound.BoardStep(1);
+                    if (kb.oKey.wasPressedThisFrame) root.Sound.BoardPlay(true);
+                    if (kb.iKey.wasPressedThisFrame) root.Sound.CycleBgm();
+                }
                 if (root.Abilities != null) AbilityKeys(kb);
                 if (overlay) LogKeys(kb);
             }
@@ -507,7 +518,9 @@ namespace Incremental
                     root.Settings.holdToggle ? UIStrings.On : UIStrings.Off,
                     root.ExposureFix ? UIStrings.On : UIStrings.Off, root.Dust.TotalSpawnMult) + "\n" +
                   string.Format(UIStrings.DebugOverlay2, Clock(root.Meta.playClockSec), root.Meta.unlockedMaxTier, root.Meta.runCount,
-                      Time.timeScale, AutoBuy ? UIStrings.On : UIStrings.Off, root.Rules.On ? UIStrings.On : UIStrings.Off)
+                      Time.timeScale, AutoBuy ? UIStrings.On : UIStrings.Off, root.Rules.On ? UIStrings.On : UIStrings.Off,
+                      root.Sound != null ? root.Sound.PlayingCount : 0, root.Sound != null ? root.Sound.BgmDraft : 0,
+                      root.Settings.muted ? UIStrings.On : UIStrings.Off)
                 : string.Empty);
             root.Hud.SetAbilityDebug(root.Abilities != null ? root.Abilities.DebugLabel(overlay) : string.Empty);
         }

@@ -71,7 +71,20 @@ namespace Incremental.EditorTools
             report.Errors.AddRange(themeReport.Errors);
             report.Warnings.AddRange(themeReport.Warnings);
 
-            int drift = WarnSeedDrift(c, n) + WarnParamsDrift(gameParams[0]) + WarnAbilityDrift(a);
+            // 30 §1: the sounds.
+            var soundTables = LoadAll<SoundTable>();
+            if (soundTables.Count != 1)
+            {
+                Debug.LogError($"[Validate] expected exactly one SoundTable, found {soundTables.Count} (menu Incremental/Setup/1. Create Data Assets).");
+                return 1;
+            }
+            var soundReport = DataValidator.ValidateSounds(soundTables[0]);
+            foreach (var e in soundReport.Errors) Debug.LogError("[Validate] " + e, soundTables[0]);
+            foreach (var w in soundReport.Warnings) Debug.LogWarning("[Validate] " + w, soundTables[0]);
+            report.Errors.AddRange(soundReport.Errors);
+            report.Warnings.AddRange(soundReport.Warnings);
+
+            int drift = WarnSeedDrift(c, n) + WarnParamsDrift(gameParams[0]) + WarnAbilityDrift(a) + WarnSoundDrift(soundTables[0]);
             if (report.Ok)
             {
                 int gates = 0;
@@ -162,6 +175,55 @@ namespace Incremental.EditorTools
                 foreach (var d in diffs)
                     Debug.LogWarning("[Validate] seed drift: AbilityTable." + d + " differs from the code default (update the initializer or the asset)", asset);
                 return diffs.Count;
+            }
+            finally
+            {
+                Object.DestroyImmediate(fresh);
+            }
+        }
+
+        /// <summary>The SoundTable's initializers are its seed too; tuning by ear shows up here as a list of what moved.</summary>
+        static int WarnSoundDrift(SoundTable asset)
+        {
+            var fresh = ScriptableObject.CreateInstance<SoundTable>();
+            try
+            {
+                var diffs = LeafDrift(asset, fresh);
+                foreach (var d in diffs)
+                    Debug.LogWarning("[Validate] seed drift: SoundTable." + d + " differs from the code default (update the initializer or the asset)", asset);
+                return diffs.Count;
+            }
+            finally
+            {
+                Object.DestroyImmediate(fresh);
+            }
+        }
+
+        /// <summary>
+        /// Copies the named values (property paths such as "sounds.Array.data[1].volume", or a whole field such as "sounds")
+        /// from the code defaults into the SoundTable asset, as <see cref="CopyAbilitiesFromCode"/> does for the abilities.
+        /// </summary>
+        public static void CopySoundsFromCode(params string[] paths)
+        {
+            var asset = LoadAll<SoundTable>()[0];
+            var fresh = ScriptableObject.CreateInstance<SoundTable>();
+            try
+            {
+                var a = new SerializedObject(asset);
+                var b = new SerializedObject(fresh);
+                foreach (var path in paths)
+                {
+                    var src = b.FindProperty(path);
+                    if (src == null)
+                    {
+                        Debug.LogError("[Setup] SoundTable has no value at " + path);
+                        continue;
+                    }
+                    a.CopyFromSerializedProperty(src);
+                }
+                a.ApplyModifiedPropertiesWithoutUndo();
+                EditorUtility.SetDirty(asset);
+                AssetDatabase.SaveAssets();
             }
             finally
             {

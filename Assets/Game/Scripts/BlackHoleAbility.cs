@@ -116,6 +116,7 @@ namespace Incremental
             age = 0;
             duration = Math.Max(0.0, d.Duration(Level));
             capturedFrom = root.Dust.CapturedCount;
+            root.Sound.Play(SoundIds.BlackHoleInhale);
             Log("fired at " + RunClock + ": inhale " + InhaleEnd.ToString("0.##") + "s (dust slows to x" + d.slowFactor.ToString("0.##") +
                 "), black hole " + duration.ToString("0.##") + "s (" + d.durationSec.ToString("0.##") + " + " + Level.duration.ToString("0.##") +
                 " from the tree), pull x" + d.pullMult.ToString("0.##") + " over " + (root.Dust.Count - root.Dust.OutsideCount) + " dust on screen and " +
@@ -140,6 +141,7 @@ namespace Incremental
                 if (phase != Phase.Hole)
                 {
                     phase = Phase.Hole;
+                    root.Sound.SetBlackHole(true);
                     Log("open at " + RunClock + " for " + duration.ToString("0.##") + "s");
                 }
                 // The pull over everything dust can be in: the radius is set so that even the far corner of the band
@@ -159,6 +161,8 @@ namespace Incremental
             {
                 phase = Phase.Release;
                 root.Cursor.ClearLookOverride();
+                root.Sound.SetBlackHole(false);
+                root.Sound.Play(SoundIds.BlackHoleRelease);
                 // 26 §12.3 E1.
                 root.Fx.OnBlackHoleRelease();
                 // 29 §10.3 A5 블랙홀 여파: the emptied screen refills faster for a while.
@@ -172,6 +176,7 @@ namespace Incremental
         void End()
         {
             phase = Phase.Off;
+            root.Sound.SetBlackHole(false);
             root.Dust.SpeedMul = 1f;
             root.Cursor.ClearLookOverride();
             flash.Hide();

@@ -51,5 +51,10 @@ namespace Incremental
         /// wrist). Off by default. The debug key H flips it until the options screen has it.
         /// </summary>
         public bool holdToggle;
+        /// <summary>30 §5: the volumes, 0..1, and the mute (debug key M until the options screen has it).</summary>
+        public float masterVolume = 1f;
+        public float sfxVolume = 1f;
+        public float bgmVolume = 1f;
+        public bool muted;
     }
 }

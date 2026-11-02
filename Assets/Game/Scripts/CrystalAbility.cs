@@ -354,6 +354,7 @@ namespace Incremental
             flashAge = 0;
             // 25 §3: the moment it is taken, the whole field answers.
             root.Dust.ExciteAll();
+            root.Sound.Play(SoundIds.CrystalTake);
             double radiusMult = 1.0 + (RadiusMult() - 1.0) * stacks;
             double pullMult = 1.0 + (d.PullMult(Level) - 1.0) * stacks;
             double speedMult = 1.0 + (d.speedMult - 1.0) * stacks;

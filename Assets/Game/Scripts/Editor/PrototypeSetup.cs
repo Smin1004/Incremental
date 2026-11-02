@@ -25,6 +25,7 @@ namespace Incremental.EditorTools
         const string NodePath = DataDir + "/NodeTable.asset";
         const string AbilityPath = DataDir + "/AbilityTable.asset";
         const string ThemePath = DataDir + "/UITheme.asset";
+        const string SoundPath = DataDir + "/SoundTable.asset";
         const string UiMaterialPath = MaterialsDir + "/UIPanel.mat";
         const string TreeIconMaterialPath = MaterialsDir + "/TreeIcon.mat";
         const string UiShaderName = "Incremental/UIPanel";
@@ -77,6 +78,8 @@ namespace Incremental.EditorTools
             // UITheme field initializers hold the 26 values (palette, shapes, times); the file references are wired below.
             var u = LoadOrCreate<UITheme>(ThemePath, _ => { });
             WireTheme(u);
+            // SoundTable field initializers hold the 30 §2 sounds.
+            LoadOrCreate<SoundTable>(SoundPath, _ => { });
             int added = AddMissing(c, n);
             AssetDatabase.SaveAssets();
             Debug.Log($"[Setup] Data assets ready ({added} missing entries added): {AssetDatabase.GetAssetPath(p)}, {AssetDatabase.GetAssetPath(c)}, " +
@@ -259,6 +262,7 @@ namespace Incremental.EditorTools
             root.nodeTableV5 = AssetDatabase.LoadAssetAtPath<NodeTable>(GameDir + "/Data/NodeTable_v5.asset");
             root.abilityTable = AssetDatabase.LoadAssetAtPath<AbilityTable>(AbilityPath);
             root.uiTheme = AssetDatabase.LoadAssetAtPath<UITheme>(ThemePath);
+            root.soundTable = AssetDatabase.LoadAssetAtPath<SoundTable>(SoundPath);
             root.unlitMaterial = AssetDatabase.LoadAssetAtPath<Material>(MaterialPath);
             root.planetMaterial = AssetDatabase.LoadAssetAtPath<Material>(PlanetMaterialPath);
             root.dustMaterial = AssetDatabase.LoadAssetAtPath<Material>(DustMaterialPath);

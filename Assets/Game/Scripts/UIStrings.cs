@@ -71,9 +71,17 @@ namespace Incremental
         public const string DebugOverlay = "FPS {0:F1}   먼지 {1} (화면 밖 {7}, 생성 ×{11:0.0})   틱 {2:F2} ms (최대 {3:F2})   성능모드 {4}   봇 {5}   연출 {6:0.0}   UI {8} [U]   홀드 토글 {9} [H]   노출 억제 {10} [X]";
         /// <summary>
         /// 15th pass: the overlay's second line. {0} = play clock (h:mm:ss, the progress.csv clock), {1} = ring, {2} = run,
-        /// {3} = game speed, {4} = auto-buy, {5} = rule nodes.
+        /// {3} = game speed, {4} = auto-buy, {5} = rule nodes. 17th pass: {6} = sounds playing, {7} = music draft, {8} = mute.
         /// </summary>
-        public const string DebugOverlay2 = "플레이 {0}   링 {1}   판 {2}   속도 ×{3:0} [ / ]   자동 구매 {4} [P]   규칙 노드 {5} [R]";
+        public const string DebugOverlay2 = "플레이 {0}   링 {1}   판 {2}   속도 ×{3:0} [ / ]   자동 구매 {4} [P]   규칙 노드 {5} [R]   소리 {6}   배경음 시안 {7} [I]   음소거 {8} [M]";
+        /// <summary>17th pass sound debug keys (30 §5). Board: {0} index, {1} count, {2} id, {3} what it should sound like.</summary>
+        public const string SoundMuteToast = "음소거: {0}  (M)";
+        public const string SoundBgmToast = "배경음: {0}  (I)";
+        public const string SoundBgmDraft = "시안 {0} · {1}";
+        public const string SoundBoardToast = "사운드 보드 {0}/{1}  {2}  ·  {3}  ( , . 이동  O 다시 굽고 재생)";
+        public const string SoundBoardHold = "홀드 유지 드론: 3초 동안 다음 천체까지 0 → 100%";
+        public const string SoundBoardRain = "먼지 흡수 빗소리: 3초 동안 밀도 0 → 최대";
+        public const string SoundBoardBlackHole = "블랙홀 드론 (들이마심과 방출 사이), 배경음 덕킹";
         /// <summary>15th pass debug keys (P, Shift+F10, [ ], R).</summary>
         public const string AutoBuyToast = "자동 구매: {0}  (P, 판이 끝나면 수치 노드를 싼 것부터)";
         public const string AutoBuyDone = "자동 구매: {0}레벨 샀다";

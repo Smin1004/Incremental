@@ -327,6 +327,64 @@ namespace Incremental
         /// 26 §4: the UI theme. Missing files (fonts, shader, panel material) and values that would leave the UI blank or
         /// divide by zero are errors; how it looks is the developer's to tune and is not checked.
         /// </summary>
+        /// <summary>
+        /// 30 §1: the sound table. A missing row the game plays, a broken reference or a value that would make the synthesizer
+        /// produce nothing (or something inaudible) is an error; the rest is tuned by ear.
+        /// </summary>
+        public static ValidationReport ValidateSounds(SoundTable t)
+        {
+            var r = new ValidationReport();
+            if (t == null)
+            {
+                r.Errors.Add("SoundTable: missing (menu Incremental/Setup/1. Create Data Assets)");
+                return r;
+            }
+            var ids = new HashSet<string>();
+            foreach (var d in t.sounds)
+            {
+                if (d == null || string.IsNullOrEmpty(d.id))
+                {
+                    r.Errors.Add("SoundTable.sounds: a row without an id");
+                    continue;
+                }
+                if (!ids.Add(d.id)) r.Errors.Add($"SoundTable.sounds: id '{d.id}' twice");
+                if (!(d.freqHz > 0f) && d.wave != Wave.Noise) r.Errors.Add($"SoundTable.{d.id}: freqHz must be above 0");
+                if (!(d.durationSec > 0f) || !(d.releaseSec > 0f)) r.Errors.Add($"SoundTable.{d.id}: durationSec and releaseSec must be above 0");
+                if (d.attackSec < 0f || d.decaySec < 0f) r.Errors.Add($"SoundTable.{d.id}: negative attack or decay");
+                if (d.volume <= 0f || d.volume > 1f) r.Errors.Add($"SoundTable.{d.id}: volume {d.volume} outside (0, 1]");
+                if (d.voices < 1) r.Errors.Add($"SoundTable.{d.id}: voices must be 1 or more");
+                if (!(d.perSecond > 0f)) r.Errors.Add($"SoundTable.{d.id}: perSecond must be above 0 (30 §1-3)");
+                if (d.glideToRatio <= 0f) r.Errors.Add($"SoundTable.{d.id}: glideToRatio must be above 0");
+                if (d.echoFeedback >= 1f) r.Errors.Add($"SoundTable.{d.id}: echoFeedback must stay under 1");
+                if (Synth.DrySec(d) + Synth.EchoTailSec(d) > 10f) r.Warnings.Add($"SoundTable.{d.id}: longer than 10 s");
+            }
+            foreach (var d in t.sounds)
+                if (d != null && !string.IsNullOrEmpty(d.alsoPlay) && (!ids.Contains(d.alsoPlay) || d.alsoPlay == d.id))
+                    r.Errors.Add($"SoundTable.{d.id}: alsoPlay '{d.alsoPlay}' is not another row");
+            foreach (var id in SoundIds.Required)
+                if (!ids.Contains(id)) r.Errors.Add($"SoundTable: no row '{id}' (the game plays it)");
+            if (t.poolSize < 4) r.Errors.Add("SoundTable.poolSize: 4 or more");
+            if (t.completeScale == null || t.completeScale.Length == 0) r.Errors.Add("SoundTable.completeScale: empty (30 §1-4)");
+            if (t.bundleThresholds == null || t.bundleDegrees == null || t.bundleDegrees.Length < t.bundleThresholds.Length)
+                r.Errors.Add("SoundTable.bundleDegrees: one degree per bundle threshold");
+            if (t.rain.maxGrainsPerSec < 0f || t.rain.grainHzMin <= 0f || t.rain.grainHzMax < t.rain.grainHzMin) r.Errors.Add("SoundTable.rain: grain range or rate");
+            if (t.bgm == null || t.bgm.Length == 0) r.Warnings.Add("SoundTable.bgm: no music draft");
+            else
+            {
+                if (t.bgmDraft < 0 || t.bgmDraft > t.bgm.Length) r.Errors.Add($"SoundTable.bgmDraft: {t.bgmDraft} is not 0..{t.bgm.Length}");
+                foreach (var b in t.bgm)
+                {
+                    if (b == null) continue;
+                    if (b.chordRoots == null || b.chordRoots.Length == 0 || b.chordShape == null || b.chordShape.Length == 0)
+                        r.Errors.Add($"SoundTable.bgm.{b.id}: chordRoots and chordShape need notes");
+                    if (b.ringBrightness == null || b.ringBrightness.Length < 11)
+                        r.Warnings.Add($"SoundTable.bgm.{b.id}: ringBrightness has fewer than 11 rings (the last entry holds)");
+                    if (b.echoFeedback >= 1f) r.Errors.Add($"SoundTable.bgm.{b.id}: echoFeedback must stay under 1");
+                }
+            }
+            return r;
+        }
+
         public static ValidationReport ValidateTheme(UITheme t)
         {
             var r = new ValidationReport();
