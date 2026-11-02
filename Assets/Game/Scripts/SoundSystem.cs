@@ -365,6 +365,7 @@ namespace Incremental
             rain.grainsPerSec = grains;
             rain.targetGain = grains > 0f ? 1f : 0f;
             bgm.ring = Mathf.Max(1, root.Meta.unlockedMaxTier);
+            bgm.titleMode = root.Title != null && root.Title.IsOpen && !root.Title.Entering;
 
             // Ducking: down fast, held, back up slowly.
             if (duckHoldLeft > 0f) duckHoldLeft -= dt;

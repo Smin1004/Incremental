@@ -212,7 +212,7 @@ namespace Incremental
         void Update()
         {
             // The debug gallery hides this canvas without deactivating it; keys must not reach a hidden screen.
-            if (!IsVisible || (root.Gallery != null && root.Gallery.IsOpen)) return;
+            if (!IsVisible || (root.Gallery != null && root.Gallery.IsOpen) || (root.Menu != null && root.Menu.IsOpen)) return;
 
             var kb = Keyboard.current;
             if (kb != null && kb.spaceKey.wasPressedThisFrame && Time.frameCount != openedFrame)

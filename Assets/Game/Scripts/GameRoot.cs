@@ -92,7 +92,8 @@ namespace Incremental
         public SaveStore Store { get; private set; }
         /// <summary>The run is frozen while the window is unfocused (settings.pauseOnFocusLoss), except when the bot plays.</summary>
         public bool Paused => Phase == GamePhase.Run &&
-                              ((!hasFocus && Settings.pauseOnFocusLoss && !(Bot != null && Bot.Enabled)) || (Gallery != null && Gallery.IsOpen));
+                              ((!hasFocus && Settings.pauseOnFocusLoss && !(Bot != null && Bot.Enabled)) || (Gallery != null && Gallery.IsOpen) ||
+                               (Menu != null && Menu.IsOpen));
         public RunState Run { get; private set; }
         public EffectiveStats Effective { get; private set; }
         public GamePhase Phase { get; private set; } = GamePhase.Result;
@@ -118,6 +119,10 @@ namespace Incremental
         public AbilitySystem Abilities { get; private set; }
         /// <summary>30: the sounds and the music.</summary>
         public SoundSystem Sound { get; private set; }
+        /// <summary>30 §4: the title screen.</summary>
+        public TitleView Title { get; private set; }
+        /// <summary>30 §5: the Esc menu.</summary>
+        public MenuView Menu { get; private set; }
         public PerfBench Perf { get; private set; }
         /// <summary>26 §4: fonts, shape materials and the visual direction the UI is drawn in.</summary>
         public UIStyle Ui { get; private set; }
@@ -427,6 +432,16 @@ namespace Incremental
             Gallery = galleryGo.AddComponent<GalleryView>();
             Gallery.Init(this);
 
+            var titleGo = new GameObject("Title");
+            titleGo.transform.SetParent(transform, false);
+            Title = titleGo.AddComponent<TitleView>();
+            Title.Init(this);
+
+            var menuGo = new GameObject("Menu");
+            menuGo.transform.SetParent(transform, false);
+            Menu = menuGo.AddComponent<MenuView>();
+            Menu.Init(this);
+
             var botGo = new GameObject("AutoplayBot");
             botGo.transform.SetParent(transform, false);
             Bot = botGo.AddComponent<AutoplayBot>();
@@ -446,14 +461,23 @@ namespace Incremental
         void Start()
         {
             var data = Store.Load(out var status);
+            // 30 §4: the title comes first (not for the perf bench, which drives the game itself).
+            bool title = uiTheme != null && uiTheme.title.showOnLaunch && !PerfBench.WantedOnCommandLine;
             if (data == null)
             {
                 Meta = new MetaState();
-                StartRun();
+                if (title)
+                {
+                    Phase = GamePhase.Result;
+                    ShowIdleField();
+                    Title.Show(false);
+                }
+                else StartRun();
                 StartPerfBenchIfAsked();
                 return;
             }
-            OpenLoaded(data, status == LoadStatus.RestoredFromBackup);
+            OpenLoaded(data, status == LoadStatus.RestoredFromBackup, !title);
+            if (title) Title.Show(true);
             UnityEngine.Debug.Log($"[Save] loaded ({status}): run {Meta.runCount}, currency {Fmt.Num(Meta.currency)}, max tier {Meta.unlockedMaxTier}" +
                                   (Meta.endingRun > 0 ? $", ending run {Meta.endingRun} (seen {Meta.endingSeen})" : string.Empty));
             StartPerfBenchIfAsked();
@@ -469,8 +493,11 @@ namespace Incremental
             Perf.Begin(PerfBench.OutFileArg, PerfBench.LabelArg, true);
         }
 
-        /// <summary>Takes a loaded save: closes a pending run, then shows the ending sequence if it is unseen, else the result screen.</summary>
-        void OpenLoaded(SaveData data, bool saveNow)
+        /// <summary>
+        /// Takes a loaded save: closes a pending run, then shows the ending sequence if it is unseen, else the result screen
+        /// (unless <paramref name="showScreen"/> is false: the title comes first and shows it on continue).
+        /// </summary>
+        void OpenLoaded(SaveData data, bool saveNow, bool showScreen = true)
         {
             Meta = data.meta;
             Run = null;
@@ -482,8 +509,55 @@ namespace Incremental
             Phase = GamePhase.Result;
             ShowIdleField();
             Tree.Hide();
+            if (showScreen) ShowSavedScreen();
+        }
+
+        /// <summary>The unseen ending sequence, else the result screen of the last run.</summary>
+        void ShowSavedScreen()
+        {
             if (EndingView.IsUnseen(Meta)) Ending.Play(Meta.EndingRecord, false);
             else Result.Show(Meta.LastRun, false);
+        }
+
+        /// <summary>30 §4 이어하기: the screen the save was left on.</summary>
+        public void ContinueFromTitle()
+        {
+            UnityEngine.Debug.Log("[Title] continue: run " + Meta.runCount + ", ring " + Meta.unlockedMaxTier);
+            ShowSavedScreen();
+        }
+
+        /// <summary>30 §4, §8 새 게임: exactly Shift+F9 (save deleted, play clock 0, a new_game row in progress.csv), then run 1.</summary>
+        public void NewGameFromTitle()
+        {
+            UnityEngine.Debug.Log("[Title] new game");
+            ResetProgress();
+        }
+
+        /// <summary>
+        /// 30 §5 Esc menu 타이틀로: saves and opens the title. From a run the run ends as quitting does (the held mass
+        /// released, the income kept, no result screen); an ending sequence left halfway stays unseen and plays on continue.
+        /// </summary>
+        public void GoToTitle()
+        {
+            if (Phase == GamePhase.Run && Run != null)
+            {
+                if (EndingActive) EndRun(EndReason.Ending, false);
+                else
+                {
+                    if (Run.holding)
+                    {
+                        Release();
+                        Run.holding = false;
+                    }
+                    EndRun(EndReason.Quit, false);
+                }
+            }
+            else Save();
+            Ending.Stop();
+            Planets.Clear();
+            ShowIdleField();
+            Title.Show(true);
+            UnityEngine.Debug.Log("[Title] back to the title (saved)");
         }
 
         /// <summary>
@@ -540,6 +614,7 @@ namespace Incremental
         void FixedUpdate()
         {
             TickWorldScale(Time.fixedDeltaTime);
+            if (Title != null && Title.IsOpen && Phase != GamePhase.Run) Title.TickDust(Time.fixedDeltaTime);
             tickWatch.Restart();
             if (pendingStart)
             {
@@ -615,7 +690,7 @@ namespace Incremental
             // 26 §5.4: when a run has just ended its screen stays up until the fade reaches its midpoint.
             bool runView = Phase == GamePhase.Run || Transition.HoldingRunView;
             Hud.SetRunHudVisible(runView);
-            bool dustVisible = runView || Ending.ShowsDust;
+            bool dustVisible = runView || Ending.ShowsDust || (Title != null && Title.ShowsDust);
             DustRenderer.SetVisible(dustVisible);
             TrailRenderer.SetVisible(dustVisible);
             Hud.SetCurrency(Meta.currency, Meta.runCount);
@@ -624,7 +699,8 @@ namespace Incremental
                 Hud.SetIncome(Run.runIncome);
                 Hud.SetTimeLeft(Run.timeLeft, runStartStats.runTimeSec, Phase == GamePhase.Run ? Rules.TimeBarMode(Run) : 0);
             }
-            bool paused = Paused;
+            // The Esc menu says "paused" itself.
+            bool paused = Paused && !(Menu != null && Menu.IsOpen);
             if (paused != shownPaused)
             {
                 shownPaused = paused;
@@ -640,6 +716,8 @@ namespace Incremental
         void TickPlayClock()
         {
             if (Paused) return;
+            // 30 §8: the title and the Esc menu are not play.
+            if ((Title != null && Title.IsOpen) || (Menu != null && Menu.IsOpen)) return;
             bool away = !hasFocus && Settings.pauseOnFocusLoss && !(Bot != null && Bot.Enabled);
             if (away || (Gallery != null && Gallery.IsOpen)) return;
             Meta.playClockSec += Time.deltaTime;
@@ -680,6 +758,8 @@ namespace Incremental
 
         public void StartRun()
         {
+            // A run started from anywhere (new game, the bot, a debug key) takes the title down.
+            if (Title != null) Title.Close();
             Meta.runCount++;
             runStartLevels = Meta.CopyLevels();
             EndingActive = false;

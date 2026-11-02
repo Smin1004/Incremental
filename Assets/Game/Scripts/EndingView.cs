@@ -220,7 +220,7 @@ namespace Incremental
 
         void Update()
         {
-            if (!playing || (root.Gallery != null && root.Gallery.IsOpen)) return;
+            if (!playing || (root.Gallery != null && root.Gallery.IsOpen) || (root.Menu != null && root.Menu.IsOpen)) return;
             var kb = Keyboard.current;
             var mouse = Mouse.current;
             // A click counts on release: the press is already over, so it cannot land on the tree that "continue" opens.

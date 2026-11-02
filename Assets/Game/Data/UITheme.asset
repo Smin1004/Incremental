@@ -558,6 +558,43 @@ MonoBehaviour:
     nextRunButtonSize: {x: 360, y: 76}
     tooltipSize: {x: 460, y: 160}
     tooltipPaddingPx: 16
+  title:
+    showOnLaunch: 1
+    layout: 1
+    titleSize:
+    - 120
+    - 96
+    - 140
+    titleSpacing:
+    - 18
+    - 14
+    - 22
+    bodyPx:
+    - 240
+    - 320
+    - 400
+    noSaveTier: 8
+    titleColor: {r: 0.92, g: 0.95, b: 1, a: 1}
+    subColor: {r: 0.7, g: 0.78, b: 0.9, a: 0.8}
+    menuButtonSize: {x: 360, y: 58}
+    menuGapPx: 14
+    rowButtonWidth: 280
+    enterSec: 0.6
+    enterVeilAlpha: 0.85
+    enterVeilColor: {r: 0.9, g: 0.95, b: 1, a: 1}
+    enterFadeOutSec: 0.35
+    dustCount: 400
+    dustSpeedMult: 0.15
+    swirlAccelPx: 25
+    swirlShare: 0.9
+    enterPullAccelPx: 3000
+    panelSize: {x: 620, y: 470}
+    menuPanelSize: {x: 440, y: 400}
+    confirmSize: {x: 620, y: 260}
+    sliderWidth: 320
+    sliderHeight: 14
+    rowHeight: 64
+    veil: {r: 0, g: 0, b: 0.02, a: 0.55}
   transitionSec: 0.3
   transitionColor: {r: 0, g: 0.005, b: 0.02, a: 0.9}
   transitionZoom: 0.04

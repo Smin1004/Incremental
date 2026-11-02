@@ -194,6 +194,56 @@ namespace Incremental
     /// here are the seed of the asset, as with GameParams.
     /// </summary>
     [CreateAssetMenu(menuName = "Incremental/UI Theme", fileName = "UITheme")]
+    /// <summary>
+    /// 30 §4-5 (17th pass): the title screen, the options panel and the Esc menu. Sizes are canvas units at the 1080p
+    /// reference. The title has three layouts from the stage 1 drafts (0 A centered, 1 B left column, 2 C title over
+    /// the body); the debug key Y cycles them while the title is open.
+    /// </summary>
+    [Serializable]
+    public sealed class UITitleStyle
+    {
+        [Tooltip("The game opens on the title (off: straight to the result screen or run 1, as before the 17th pass).")]
+        public bool showOnLaunch = true;
+        [Tooltip("0 = A centered, 1 = B left column (planner's pick), 2 = C title over the body.")]
+        public int layout = 1;
+        [Tooltip("Font size of the title per layout (A, B, C), and its letter spacing.")]
+        public float[] titleSize = { 120f, 96f, 140f };
+        public float[] titleSpacing = { 18f, 14f, 22f };
+        [Tooltip("Diameter of the body drawn in the middle per layout (A, B, C), px.")]
+        public float[] bodyPx = { 240f, 320f, 400f };
+        [Tooltip("Tier shown without a save (30 §4: a protostar; the brown dwarf is the closest look).")]
+        public int noSaveTier = 8;
+        public Color titleColor = new Color(0.92f, 0.95f, 1f, 1f);
+        public Color subColor = new Color(0.7f, 0.78f, 0.9f, 0.8f);
+        public Vector2 menuButtonSize = new Vector2(360f, 58f);
+        public float menuGapPx = 14f;
+        [Tooltip("C: the menu is one row at the bottom; this is a button's width there.")]
+        public float rowButtonWidth = 280f;
+        [Tooltip("Entering the game: seconds of the dust falling in and the light rising (30 §4: 0.6), the veil's top alpha " +
+                 "(× effect intensity) and its color, and the fade out on the next screen.")]
+        public float enterSec = 0.6f;
+        public float enterVeilAlpha = 0.85f;
+        public Color enterVeilColor = new Color(0.9f, 0.95f, 1f, 1f);
+        public float enterFadeOutSec = 0.35f;
+        [Tooltip("The dust behind the title: how many, the slow swirl (pull px/s², sideways share) and the pull while entering.")]
+        public int dustCount = 400;
+        [Tooltip("The dust's top speed on the title, × the run's (slow and calm).")]
+        public float dustSpeedMult = 0.15f;
+        public float swirlAccelPx = 25f;
+        public float swirlShare = 0.9f;
+        public float enterPullAccelPx = 3000f;
+
+        [Header("Options and Esc menu (30 §5)")]
+        public Vector2 panelSize = new Vector2(620f, 470f);
+        public Vector2 menuPanelSize = new Vector2(440f, 400f);
+        public Vector2 confirmSize = new Vector2(620f, 260f);
+        public float sliderWidth = 320f;
+        public float sliderHeight = 14f;
+        public float rowHeight = 64f;
+        [Tooltip("Dark veil behind the options, the Esc menu and the confirm box.")]
+        public Color veil = new Color(0f, 0f, 0.02f, 0.55f);
+    }
+
     public sealed class UITheme : ScriptableObject
     {
         [Header("Font (26 §4)")]
@@ -313,6 +363,9 @@ namespace Incremental
 
         [Header("Skill tree (26 §9.2)")]
         public UITreeStyle tree = new UITreeStyle();
+
+        [Header("Title, options, Esc menu (30 §4-5)")]
+        public UITitleStyle title = new UITitleStyle();
 
         [Header("Screen transition (26 §5.4)")]
         [Tooltip("Run → result → tree → run: the veil fades in and out over this long in all (× effect intensity), to this color and alpha, " +

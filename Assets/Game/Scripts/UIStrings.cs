@@ -74,6 +74,30 @@ namespace Incremental
         /// {3} = game speed, {4} = auto-buy, {5} = rule nodes. 17th pass: {6} = sounds playing, {7} = music draft, {8} = mute.
         /// </summary>
         public const string DebugOverlay2 = "플레이 {0}   링 {1}   판 {2}   속도 ×{3:0} [ / ]   자동 구매 {4} [P]   규칙 노드 {5} [R]   소리 {6}   배경음 시안 {7} [I]   음소거 {8} [M]";
+        /// <summary>17th pass title screen, options and Esc menu (30 §4-5). TitleName is a placeholder until D7.</summary>
+        public const string TitleName = "INCREMENTAL";
+        public const string TitleBest = "최고 천체 · {0}";
+        public const string TitleNoSave = "처음 시작";
+        public const string MenuContinue = "이어하기";
+        public const string MenuNewGame = "새 게임";
+        public const string MenuOptions = "옵션";
+        public const string MenuQuit = "종료";
+        public const string MenuResume = "계속";
+        public const string MenuToTitle = "타이틀로";
+        public const string MenuBack = "닫기";
+        public const string MenuPaused = "일시정지";
+        public const string ConfirmNewGame = "세이브를 지우고 처음부터 시작합니다";
+        public const string ConfirmYes = "새로 시작";
+        public const string ConfirmNo = "취소";
+        public const string OptionsTitle = "옵션";
+        public const string OptionsMaster = "전체 음량";
+        public const string OptionsSfx = "효과음";
+        public const string OptionsBgm = "배경음";
+        public const string OptionsMute = "음소거";
+        public const string TitleLayoutToast = "타이틀 배치: {0}  (Y)";
+        public const string TitleLayoutA = "A 가운데";
+        public const string TitleLayoutB = "B 왼쪽 열";
+        public const string TitleLayoutC = "C 겹침";
         /// <summary>17th pass sound debug keys (30 §5). Board: {0} index, {1} count, {2} id, {3} what it should sound like.</summary>
         public const string SoundMuteToast = "음소거: {0}  (M)";
         public const string SoundBgmToast = "배경음: {0}  (I)";
