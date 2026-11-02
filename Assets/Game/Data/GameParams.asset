@@ -690,6 +690,8 @@ MonoBehaviour:
   - 9472
   perfBenchWarmupSec: 2
   perfBenchSampleSec: 6
+  perfBenchNaturalWarmupSec: 40
+  perfBenchNaturalSampleSec: 40
   perfBenchSettleSec: 4
   dustMeshJobs: 1
   dustMeshJobBatch: 256

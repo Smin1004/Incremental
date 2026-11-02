@@ -24,9 +24,9 @@ MonoBehaviour:
     driftSpeedPx: 14
     pullInSpeedPx: 700
     buffSec: 6
-    radiusMult: 1.2
+    radiusMult: 1.35
     radiusPerPower: 0.5
-    pullMult: 1.5
+    pullMult: 2
     pullPerPower: 2
     speedMult: 1.4
     rampSec: 0.3

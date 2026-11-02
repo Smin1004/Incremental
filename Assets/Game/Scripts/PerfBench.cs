@@ -111,6 +111,8 @@ namespace Incremental
         public static bool QuickArg => HasArg("-perfquick");
         /// <summary>11th pass F: <c>-perfnojobs</c> builds the dust mesh on the main thread as before (GameParams.dustMeshJobs off).</summary>
         public static bool NoJobsArg => HasArg("-perfnojobs");
+        /// <summary>16th pass: <c>-perfstacking add|multiply</c> puts GameParams.spawnMultStacking somewhere else (W4, 28 §7.2).</summary>
+        public static string StackingArg => ArgValue("-perfstacking");
 
         static double? Number(string name)
         {
@@ -153,6 +155,9 @@ namespace Incremental
             if (refill.HasValue) p.dustRefillBoost = refill.Value;
             if (OldRadiusArg) UseOldRadius();
             if (NoJobsArg) p.dustMeshJobs = false;
+            var stacking = StackingArg;
+            if (!string.IsNullOrEmpty(stacking))
+                p.spawnMultStacking = stacking.StartsWith("m", StringComparison.OrdinalIgnoreCase) ? SpawnMultStacking.Multiply : SpawnMultStacking.Add;
             marginPx = p.dustMarginPx;
             OpenRecorders();
             QualitySettings.vSyncCount = 0;
@@ -184,6 +189,7 @@ namespace Incremental
             // an empty screen, so that scene refills the dust to the ceiling every tick: the worst case, not the game.
             steps.Enqueue(() => StageRun((int)p.dustCapCeiling, Abilities.TreeWithoutBlackHole, true));
             steps.Enqueue(() => StageRun((int)p.dustCapCeiling, Abilities.AllForced, true));
+            steps.Enqueue(StageNaturalRun);
             running = true;
             // Nothing is measured until the process has settled: the window opens, the shader variants of the first frames
             // compile and the first save is written, and any of those is a one-off stall that would poison scene 1.
@@ -251,6 +257,37 @@ namespace Incremental
                 // Enough spawn to put every dust the black hole takes straight back, so the tick keeps its full count.
                 if (forced) root.Override = new StatsOverride { enabled = true, dustCap = dust, spawnRate = dust / Math.Max(1e-3, Time.fixedDeltaTime) };
             }
+        }
+
+        /// <summary>
+        /// 16th pass (28 §7.3-8): a ring 11 run as the game plays it. Every capped node is owned (ring 11 too: A5, the black
+        /// hole nodes), nothing is staged or forced, the band outside the screen is on, and the bot plays from the run start,
+        /// so the spawn multipliers (stacked by GameParams.spawnMultStacking), the D2 splits, S1 clumps, S2 debris, S3 comets
+        /// and the meteor all happen at their own pace. The previous run is ended first so this one starts clean.
+        /// </summary>
+        void StageNaturalRun()
+        {
+            stepName = "런 화면, 링 11 봇 판 (노드·규칙 전부, 자연 생성, 생성 배수 " + (p.spawnMultStacking == SpawnMultStacking.Add ? "합" : "곱") + ")";
+            sceneWarmup = p.perfBenchNaturalWarmupSec;
+            sceneSample = p.perfBenchNaturalSampleSec;
+            root.Tools.EndStaging();
+            root.Override = default(StatsOverride);
+            if (root.Abilities != null) root.Abilities.SetForced(0);
+            p.dustMarginPx = marginPx;
+            root.Tools.ApplyRingStartState(root.celestialTable.MaxTier);
+            foreach (var n in root.nodeTable.nodes)
+                if (n != null && n.enabled && n.maxLevel > 0) root.Meta.SetLevel(n.id, n.maxLevel);
+            Shop.RecomputeUnlockedMaxTier(root.nodeTable, root.Meta);
+            root.Meta.endingRun = 1;
+            root.Meta.endingSeen = true;
+            if (root.Phase == GamePhase.Run) root.DebugTimeUp();
+            root.Tools.After(0.5f, () =>
+            {
+                if (root.Bot == null) return;
+                root.Bot.stopAfterRuns = 1;
+                root.Bot.SetEnabled(false);
+                root.Bot.SetEnabled(true);
+            });
         }
 
         /// <summary>
@@ -347,10 +384,15 @@ namespace Incremental
                 Finish();
                 return;
             }
+            sceneWarmup = p.perfBenchWarmupSec;
+            sceneSample = p.perfBenchSampleSec;
             steps.Dequeue()();
-            warmupLeft = (float)p.perfBenchWarmupSec;
-            sampleLeft = (float)p.perfBenchSampleSec;
+            warmupLeft = (float)sceneWarmup;
+            sampleLeft = (float)sceneSample;
         }
+
+        /// <summary>Warmup and sample of the scene being staged; a scene may set its own (the natural run).</summary>
+        double sceneWarmup, sceneSample;
 
         void Update()
         {
@@ -443,6 +485,7 @@ namespace Incremental
             running = false;
             p.dustMarginPx = marginPx;
             if (root.Abilities != null) root.Abilities.SetForced(0);
+            if (root.Bot != null) root.Bot.SetEnabled(false);
             root.Tools.EndStaging();
             string text = Report();
             try
@@ -484,7 +527,8 @@ namespace Incremental
             sb.Append("dustRefillBoost ").Append(p.dustRefillBoost.ToString(CultureInfo.InvariantCulture))
               .Append(", gravityRadius ").Append(p.gravityRadius.ToString(CultureInfo.InvariantCulture))
               .Append(", gravityGrowthScale ").Append(p.gravityGrowthScale.ToString("0.###", CultureInfo.InvariantCulture))
-              .Append(", dustMeshJobs ").Append(p.dustMeshJobs ? "켬" : "끔").Append('\n');
+              .Append(", dustMeshJobs ").Append(p.dustMeshJobs ? "켬" : "끔")
+              .Append(", spawnMultStacking ").Append(p.spawnMultStacking).Append('\n');
             sb.Append('\n').Append(Screen.width).Append('×').Append(Screen.height)
               .Append(Application.isEditor ? ", 에디터" : ", 빌드")
               .Append(", vSync ").Append(QualitySettings.vSyncCount)
@@ -495,7 +539,8 @@ namespace Incremental
               .Append(", worldScale ").Append(root.WorldScale.ToString("F2", CultureInfo.InvariantCulture))
               .Append(", dustCap ").Append(root.Effective.dustCap.ToString("F0", CultureInfo.InvariantCulture))
               .Append(", dustMarginPx ").Append(marginPx.ToString(CultureInfo.InvariantCulture)).Append(" (마지막 장면만)")
-              .Append(", 예열 ").Append(p.perfBenchWarmupSec).Append("초 / 표본 ").Append(p.perfBenchSampleSec).Append("초\n");
+              .Append(", 예열 ").Append(p.perfBenchWarmupSec).Append("초 / 표본 ").Append(p.perfBenchSampleSec).Append("초")
+              .Append(" (링 11 봇 판 ").Append(p.perfBenchNaturalWarmupSec).Append(" / ").Append(p.perfBenchNaturalSampleSec).Append("초)\n");
             return sb.ToString();
         }
     }

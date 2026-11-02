@@ -977,6 +977,11 @@ namespace Incremental
         [Tooltip("Seconds of each scene that are thrown away before the sample starts, and how long the sample lasts.")]
         public double perfBenchWarmupSec = 2;
         public double perfBenchSampleSec = 6;
+        [Tooltip("16th pass (28 §7.3-8): the last scene is a ring 11 run the bot plays with every node and rule owned and the " +
+                 "dust spawning as in the game (refill, S4 ramp, D5 pulses, comets, debris, splits). Its warmup is long enough " +
+                 "for the S4 ramp to be most of the way up, and its sample long enough to hold a comet or two.")]
+        public double perfBenchNaturalWarmupSec = 40;
+        public double perfBenchNaturalSampleSec = 40;
         [Tooltip("Seconds before the very first scene is measured: the window opening and the first shader variants are " +
                  "one-off stalls that would otherwise land in scene 1.")]
         public double perfBenchSettleSec = 4;

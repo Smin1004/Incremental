@@ -127,16 +127,16 @@ namespace Incremental.EditorTools
             if (ringMultOverride != null) return (double[])ringMultOverride.Clone();
             var m = new double[RingCount + 1];
             for (int i = 0; i < m.Length; i++) m[i] = 1;
-            m[1] = 1.1;
-            m[2] = 1.3;
-            m[3] = 0.6;
+            m[1] = 1.15;
+            m[2] = 1.25;
+            m[3] = 0.65;
             m[4] = 0.58;
             m[5] = 1.15;
-            m[6] = 4.4;
+            m[6] = 4.6;
             m[7] = 2.9;
-            m[8] = 15.6;
+            m[8] = 17;
             m[9] = 34;
-            m[10] = 80;
+            m[10] = 85;
             return m;
         }
 

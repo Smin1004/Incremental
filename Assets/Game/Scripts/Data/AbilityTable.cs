@@ -551,12 +551,13 @@ namespace Incremental
                  "unless the crystal is evolved (공명, 24 §21.2), when each one adds them once more up to resonanceMaxStacks.")]
         public double buffSec = 6;
         [Tooltip("The gravity radius x this while amplified, with only the unlock owned. ability_power x radiusPerPower adds to it " +
-                 "(24 §23.2: +0.1 x 0.5 = +0.05 per level in the seed, 1.20 -> 1.35).")]
-        public double radiusMult = 1.20;
+                 "(24 §23.2: +0.1 x 0.5 = +0.05 per level in the seed). 16th pass (28 §7.3-5): 1.20 -> 1.35 with pullMult 1.5 -> 2, " +
+                 "so chasing the crystal pays at rings 2-3 (+17% / +16% income over 10 bot runs; either one alone gave nothing).")]
+        public double radiusMult = 1.35;
         [Tooltip("24 §23.2: how much the radius multiplier rises per ability_power (0.5 = +0.05 per +0.1; 1 = as before 10/12).")]
         public double radiusPerPower = 0.5;
-        [Tooltip("The pull (pull_accel) x this while amplified. ability_power x pullPerPower adds to it: +0.2 per level in the seed, 1.5 -> 2.1.")]
-        public double pullMult = 1.5;
+        [Tooltip("The pull (pull_accel) x this while amplified. ability_power x pullPerPower adds to it: +0.15 per level in the seed, 2 -> 2.6.")]
+        public double pullMult = 2;
         [Tooltip("How much faster the pull multiplier rises with ability_power than the radius multiplier does (2 = +0.2 per +0.1).")]
         public double pullPerPower = 2;
         [Tooltip("The dust's top speed x this while amplified, so the stronger pull is not capped.")]
