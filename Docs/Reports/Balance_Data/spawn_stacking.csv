@@ -1,0 +1,6 @@
+stacking,run,income,duration,captured,dust_avg,dust_samples,spawnmult_avg,spawnmult_max,tick_ms_avg
+Add,57,21122519213,111.0,95413,3144,28,4.32,6.92,2.00
+Multiply,57,24145696580,111.0,108505,4033,16,6.48,17.32,2.40
+Add,57,22969213700,111.0,95241,3059,33,4.67,6.74,1.93
+Multiply,57,26124264828,111.0,114641,3831,24,5.31,11.16,2.33
+done

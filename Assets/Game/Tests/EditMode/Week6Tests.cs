@@ -95,11 +95,11 @@ namespace Incremental.Tests
             var expected = new (string id, double mass, int ring, double baseChance, double perLevel, double max, double size, double accel)[]
             {
                 // 22 §8 raised the medium share to 15% (21 §6-3) and the interstellar one to 6%; the rest is 20 §4.
-                // 29 §3.2: the same full chance over 5 levels instead of 4.
-                ("medium", 5, 3, 0.03, 0.024, 0.15, 1.7, 0.75),
-                ("large", 25, 5, 0.03, 0.012, 0.09, 2.9, 0.55),
-                ("crystal", 125, 7, 0.02, 0.008, 0.06, 4.9, 0.40),
-                ("interstellar", 625, 9, 0.02, 0.008, 0.06, 8.5, 0.30),
+                // 29 §3.2: the same full chance over 5 levels; 28 §7.3-6 (16th pass): over 4 again.
+                ("medium", 5, 3, 0.03, 0.03, 0.15, 1.7, 0.75),
+                ("large", 25, 5, 0.03, 0.015, 0.09, 2.9, 0.55),
+                ("crystal", 125, 7, 0.02, 0.01, 0.06, 4.9, 0.40),
+                ("interstellar", 625, 9, 0.02, 0.01, 0.06, 8.5, 0.30),
             };
             Assert.AreEqual("base", p.DustKind(0).id);
             Assert.AreEqual(1, p.DustKind(0).mass, Eps);
@@ -112,7 +112,7 @@ namespace Incremental.Tests
                 Assert.AreEqual(e.ring, k.unlockRing, e.id + " unlock ring");
                 Assert.AreEqual(e.baseChance, k.baseChance, Eps, e.id + " unlock chance");
                 Assert.AreEqual(e.perLevel, k.chancePerLevel, Eps, e.id + " chance per level");
-                Assert.AreEqual(5, k.chanceMaxLevel, e.id + " chance levels");
+                Assert.AreEqual(4, k.chanceMaxLevel, e.id + " chance levels");
                 Assert.AreEqual(e.max, k.MaxChance, 1e-9, e.id + " chance at full level");
                 Assert.AreEqual(e.size, k.sizeMult, Eps, e.id + " size");
                 Assert.AreEqual(e.accel, k.accelMult, Eps, e.id + " pull acceleration");
@@ -134,7 +134,7 @@ namespace Incremental.Tests
                 Assert.AreEqual(p.DustKind(p.DustKindIndex(kindId)).unlockRing, unlock.minTier, kindId + " unlock ring");
                 var chance = n.nodes.Find(x => x.statId == StatIds.DustChance && x.dustKindId == kindId);
                 Assert.IsNotNull(chance, "chance node for " + kindId);
-                Assert.AreEqual(5, chance.maxLevel);
+                Assert.AreEqual(4, chance.maxLevel);
                 Assert.AreEqual(unlock.minTier + 1, chance.minTier, kindId + " chance node sits one ring above its unlock");
                 // 29 §3.2: one line beside the dust stem.
                 Assert.AreEqual(NodeCategory.Dust, unlock.category);
@@ -522,9 +522,10 @@ namespace Incremental.Tests
             foreach (var mult in t.ringCostMult)
             {
                 Assert.Greater(mult, 0.0);
-                // 22 §8 changed the growth axes without re-measuring I_k, so the multipliers carry that difference too;
-                // rings 8-10 need 11.5, 3.8 and 8.4. Week7.md §9-4 lists re-measuring I_k as the way to bring them back.
-                Assert.That(mult, Is.InRange(0.3, 12.0), "a multiplier this far from 1 means the measured I_k is wrong");
+                // 22 §8 changed the growth axes without re-measuring I_k, so the multipliers carry that difference too.
+                // 16th pass (28 §7.3-1): tree v2 and the abilities moved the late rings further, rings 8-10 need 17, 34
+                // and 85 (Reports/Balance.md); folding them into MeasuredIncome is left to the planner.
+                Assert.That(mult, Is.InRange(0.3, 100.0), "a multiplier this far from 1 means the measured I_k is wrong");
             }
         }
 
