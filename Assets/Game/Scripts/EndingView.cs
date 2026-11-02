@@ -39,6 +39,7 @@ namespace Incremental
         bool playing;
         bool atEnd;
         bool blasted;
+        bool collapseHeard;
         bool remnant;
         bool blackHole;
         float age;
@@ -139,6 +140,7 @@ namespace Incremental
             playing = true;
             atEnd = false;
             blasted = false;
+            collapseHeard = false;
             remnant = false;
             blackHole = false;
             age = 0f;
@@ -262,7 +264,17 @@ namespace Incremental
 
             UpdateStar(dt, entry, calmEnd, collapseEnd);
 
-            if (age >= collapseEnd && !blasted) Blast();
+            // 30 §2 초신성: the collapse sound as the star starts to fall in, then the music held down until the blast.
+            if (!collapseHeard && age >= calmEnd && age < collapseEnd && root.Sound != null)
+            {
+                collapseHeard = true;
+                root.Sound.Play(SoundIds.SupernovaCollapse);
+            }
+            if (age >= collapseEnd && !blasted)
+            {
+                if (root.Sound != null) root.Sound.Play(SoundIds.SupernovaBlast);
+                Blast();
+            }
 
             // Flash from the center (flash rule) and the light at the center.
             float tb = age - collapseEnd;

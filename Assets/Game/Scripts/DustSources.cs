@@ -135,6 +135,7 @@ namespace Incremental
             clusters[nextCluster] = new Cluster { age = 0, at = at };
             nextCluster = (nextCluster + 1) % clusters.Length;
             ClusterAge = 0f;
+            root.Sound.Play(SoundIds.DustCluster);
             root.Rules.LogCluster(run, added, at * (float)p.pixelsPerUnit);
         }
 
@@ -158,6 +159,7 @@ namespace Incremental
             bursts[nextBurst] = new Burst { age = 0f, at = at };
             nextBurst = (nextBurst + 1) % bursts.Length;
             BurstAge = 0f;
+            root.Sound.Play(SoundIds.Debris);
             root.Rules.OnDebris(added, mass);
         }
 
@@ -187,6 +189,7 @@ namespace Incremental
             comet.age = 0;
             comet.bend = rng.Next(2) == 0 ? 1f : -1f;
             comet.active = true;
+            root.Sound.Play(SoundIds.Comet);
             Vector2 nearest = comet.start + comet.dir * Vector2.Dot(gravity - comet.start, comet.dir);
             float passPx = (nearest - gravity).magnitude * (float)p.pixelsPerUnit;
             root.Rules.LogComet(run, comet.shedCount, passPx, gravR > 0 ? passPx / (float)s.gravityRadius : 0f);

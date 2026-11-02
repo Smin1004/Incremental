@@ -105,7 +105,10 @@ namespace Incremental
             // Equal areas in equal times. The angular speed changes many times over along the orbit (near² : far²), so
             // the step is taken at the speed of its middle, which keeps a turn at orbitPeriodSec.
             double mid = theta + AngularSpeed(theta) * dt * 0.5;
+            double before = theta;
             theta = (theta + AngularSpeed(mid) * dt) % TwoPi;
+            // 30 §2: a small whoosh as it swings through the near point (theta 0).
+            if (theta < before) root.Sound.Play(SoundIds.OrbitPass);
             precession = (precession + precessionRate * dt) % TwoPi;
             clock += dt;
 

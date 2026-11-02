@@ -963,6 +963,8 @@ namespace Incremental
             if (nth) bundle = true;
             Run.runIncome += count * Stats.SaleIncome(tier, Effective) * ruleMult;
             int idx = tier.tier - 1;
+            // 30 §2 새 티어 첫 완성: never made before, in a finished run or earlier in this one.
+            bool firstEver = tier.tier > Meta.highestTierCreated && idx >= 0 && idx < Run.planetCounts.Length && Run.planetCounts[idx] == 0;
             if (idx >= 0 && idx < Run.planetCounts.Length)
                 Run.planetCounts[idx] = (int)Math.Min((double)int.MaxValue, Run.planetCounts[idx] + count);
             // The forming body under the cursor becomes this planet (same surface, grows from its drawn size, 14 §4). The
@@ -1003,7 +1005,7 @@ namespace Incremental
                     if (def == null || keep < Threshold(def)) break;
                     Run.crossedTier = t;
                 }
-            if (!ending) Sound.OnBody(tier.tier, count, bundle);
+            if (!ending) Sound.OnBody(tier.tier, count, bundle, firstEver);
             PlanetCreated?.Invoke(tier);
         }
 

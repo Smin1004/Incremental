@@ -92,6 +92,11 @@ namespace Incremental
         public void OnPointerExit(PointerEventData e) => over = false;
         public void OnPointerDown(PointerEventData e) { if (e.button == PointerEventData.InputButton.Left) down = true; }
         public void OnPointerUp(PointerEventData e) => down = false;
-        public void OnPointerClick(PointerEventData e) { if (e.button == PointerEventData.InputButton.Left) onClick?.Invoke(); }
+        public void OnPointerClick(PointerEventData e)
+        {
+            if (e.button != PointerEventData.InputButton.Left) return;
+            if (root != null && root.Sound != null) root.Sound.Play(SoundIds.Button);
+            onClick?.Invoke();
+        }
     }
 }

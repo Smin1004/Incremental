@@ -220,6 +220,8 @@ namespace Incremental
             entryAge = 0f;
             entryDone = rec == null;
             canvas.gameObject.SetActive(true);
+            // 30 §2: ticks while the income counts up.
+            if (freshRun && rec != null && root.Sound != null) root.Sound.StartRoll(theme.incomeRollSec * Fx);
             if (root.Solar != null) root.Solar.Show(rec, freshRun);
             FillRows();
             Refresh();

@@ -104,6 +104,7 @@ namespace Incremental
             bgmDraft = table.Draft(table.bgmDraft) != null ? table.bgmDraft : 0;
             bgm.SetParams(table.Draft(bgmDraft), table.completeScale);
             ApplyMixer(0f);
+            root.RunStarted += OnRunStarted;
         }
 
         System.Threading.Tasks.Task<List<KeyValuePair<SoundDef, float[]>>> bakeJob;
@@ -239,9 +240,11 @@ namespace Incremental
         /// 30 §2 천체 완성 and ×N 묶음: a bell on the completion scale, lower for higher tiers, with a chord note stacked
         /// on it for every bundle threshold the count has passed.
         /// </summary>
-        public void OnBody(int tier, double count, bool bundle)
+        public void OnBody(int tier, double count, bool bundle, bool firstEver = false)
         {
             if (!Ready) return;
+            // 30 §2 새 티어 첫 완성: the chime over the bell, ten times a game.
+            if (firstEver) Play(SoundIds.FirstTier);
             int degree = table.TierDegree(tier) + rng.Next(0, Mathf.Max(0, table.completeDegreeSpread) + 1);
             float semis = table.DegreeSemis(degree);
             float vol = 1f + table.completeVolumePerTier * Mathf.Max(0, tier - 1);
@@ -264,6 +267,25 @@ namespace Incremental
 
         /// <summary>30 §2 판 끝: the clock ran out.</summary>
         public void OnRunEnd() => Play(SoundIds.RunEnd);
+
+        /// <summary>30 §2 결과 화면 수입 굴림: ticks for <paramref name="seconds"/> (at least SoundTable.rollMinSec).</summary>
+        public void StartRoll(float seconds)
+        {
+            if (!Ready) return;
+            rollSec = Mathf.Max(table.rollMinSec, seconds);
+            rollAge = 0f;
+            rollNext = 0f;
+        }
+
+        float rollSec, rollAge = -1f, rollNext;
+        int lastPulseSecond = -1;
+        bool wasInflow;
+
+        void OnRunStarted()
+        {
+            lastPulseSecond = -1;
+            Play(SoundIds.RunStart);
+        }
 
         /// <summary>30 §2 블랙홀: the drone between the inhale and the release, the music dipped under it.</summary>
         public void SetBlackHole(bool on) => blackHoleOn = on;
@@ -296,6 +318,33 @@ namespace Incremental
 
             bool bh = blackHoleOn && run;
             if (bh) Duck(table.blackHoleDuck, 0.2f);
+
+            // 30 §2 막판: a beat on every whole second of the last lastPulseSec, climbing toward 0.
+            if (run && root.Run.timeLeft > 0 && root.Run.timeLeft <= table.lastPulseSec)
+            {
+                int second = Mathf.CeilToInt((float)root.Run.timeLeft);
+                if (second != lastPulseSecond)
+                {
+                    lastPulseSecond = second;
+                    float k = table.lastPulseSec > 1f ? 1f - (second - 1) / (table.lastPulseSec - 1f) : 1f;
+                    Play(SoundIds.LastPulse, Mathf.Clamp01(k) * table.lastPulseRise);
+                }
+            }
+            // 30 §2 먼지 맥동: the moment a D5 pulse starts blowing dust in from the edge.
+            bool inflow = run && root.Dust.Inflow;
+            if (inflow && !wasInflow) Play(SoundIds.DustPulse);
+            wasInflow = inflow;
+            // 30 §2 수입 굴림.
+            if (rollAge >= 0f)
+            {
+                rollAge += dt;
+                if (rollAge >= rollNext)
+                {
+                    Play(SoundIds.RollTick, Mathf.Clamp01(rollAge / Mathf.Max(0.01f, rollSec)) * table.rollPitchRise);
+                    rollNext += 1f / Mathf.Max(1f, table.rollTicksPerSec);
+                }
+                if (rollAge >= rollSec) rollAge = -1f;
+            }
 
             // The sound board's previews of the live sounds.
             if (previewLeft > 0f)

@@ -258,6 +258,7 @@ namespace Incremental
             for (int k = 1; k < shards.Length; k++) shards[k].alive = false;
             clock = 0;
             Appeared++;
+            root.Sound.Play(SoundIds.CrystalAppear);
             Log("appeared at " + RunClock + ": " + (bestDist * ppu).ToString("F0") + " px from the gravity source (" +
                 (least * ppu).ToString("F0") + " px or more wanted), gone in " + d.lifeSec.ToString("0.##") + "s unless taken" +
                 (Level.evolved ? ", the next " + d.resonanceCooldownSec.ToString("0.##") + "s of holding after it is gone" : ""));
@@ -275,6 +276,7 @@ namespace Incremental
                 if (buffLeft <= 0)
                 {
                     buffLeft = 0;
+                    root.Sound.Play(SoundIds.CrystalEnd);
                     Log("buff ended at " + RunClock + (stacks > 1 ? " after " + stacks + " stacks" : "") + " (" + taken + " taken, " + missed + " missed this run)");
                 }
             }

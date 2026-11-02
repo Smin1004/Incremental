@@ -218,6 +218,19 @@ namespace Incremental
         [Tooltip("Seconds between the chord notes as they stack up.")]
         public float bundleArpSec = 0.06f;
 
+        [Header("Run clock (30 §2 시작·막판 러시)")]
+        [Tooltip("The last this many seconds of a run beat once a second.")]
+        public float lastPulseSec = 10f;
+        [Tooltip("Semitones the beat climbs from the first to the last second.")]
+        public float lastPulseRise = 5f;
+
+        [Header("Result income roll (30 §2)")]
+        public float rollTicksPerSec = 16f;
+        [Tooltip("Semitones the ticks climb over the roll.")]
+        public float rollPitchRise = 7f;
+        [Tooltip("When the visual roll is instant (effect intensity 0), the ticks still run this long.")]
+        public float rollMinSec = 0.3f;
+
         [Header("Node purchase (30 §2)")]
         public float buyPitchPerLevel = 1f;
         public float buyPitchMax = 12f;
@@ -362,6 +375,153 @@ namespace Incremental
                 echoSec = 0.3f, echoFeedback = 0.35f, echoMix = 0.25f,
                 volume = 0.4f, voices = 1, perSecond = 1f, duck = 0.4f, duckHoldSec = 1.2f,
             },
+            // ---------------- 2단계 (30 §2 나머지) ----------------
+            new SoundDef
+            {
+                id = SoundIds.CrystalAppear, note = "결정 출현: 맑은 핑", wave = Wave.Sine, freqHz = 1567.98f,
+                partialRatios = new[] { 1f, 2.76f }, partialGains = new[] { 1f, 0.2f }, partialDamp = 5f,
+                attackSec = 0.002f, decaySec = 0.3f, sustain = 0f, durationSec = 0.3f, releaseSec = 0.4f,
+                echoSec = 0.22f, echoFeedback = 0.35f, echoMix = 0.3f,
+                volume = 0.22f, voices = 1, perSecond = 2f,
+            },
+            new SoundDef
+            {
+                id = SoundIds.CrystalEnd, note = "결정 버프 끝: 부드러운 하강", wave = Wave.Triangle, freqHz = 1046.5f,
+                chordSemis = new[] { 7f, 4f, 0f }, arpStepSec = 0.09f,
+                attackSec = 0.01f, decaySec = 0.25f, sustain = 0.1f, durationSec = 0.25f, releaseSec = 0.35f, lowpassHz = 3000f,
+                volume = 0.16f, voices = 1, perSecond = 1f,
+            },
+            new SoundDef
+            {
+                id = SoundIds.OrbitPass, note = "궤도석: 근점을 지날 때 작은 휙", wave = Wave.Noise, noiseMix = 1f,
+                attackSec = 0.08f, decaySec = 0.1f, sustain = 0.3f, durationSec = 0.12f, releaseSec = 0.15f,
+                lowpassHz = 1200f, lowpassEndHz = 4000f, highpassHz = 600f,
+                volume = 0.08f, voices = 2, perSecond = 3f,
+            },
+            new SoundDef
+            {
+                id = SoundIds.Meteor, note = "유성 / 유성우: 쉭 + 불똥 지글거림", wave = Wave.Noise, noiseMix = 1f,
+                attackSec = 0.05f, decaySec = 0.3f, sustain = 0.4f, durationSec = 0.6f, releaseSec = 0.5f,
+                lowpassHz = 6000f, lowpassEndHz = 1200f, highpassHz = 900f,
+                volume = 0.2f, voices = 2, perSecond = 3f, alsoPlay = SoundIds.MeteorSizzle,
+            },
+            new SoundDef
+            {
+                id = SoundIds.MeteorSizzle, note = "유성의 지글거림: 잘게 끊기는 높은 잡음", wave = Wave.Square, freqHz = 23f, noiseMix = 0.6f,
+                attackSec = 0.1f, decaySec = 0.4f, sustain = 0.3f, durationSec = 0.7f, releaseSec = 0.4f, highpassHz = 3500f,
+                volume = 0.08f, voices = 2, perSecond = 3f,
+            },
+            new SoundDef
+            {
+                id = SoundIds.Comet, note = "혜성: 긴 바람, 차갑고 높게", wave = Wave.Noise, noiseMix = 1f,
+                attackSec = 1.2f, decaySec = 0.5f, sustain = 0.8f, durationSec = 2.4f, releaseSec = 1.8f,
+                lowpassHz = 3000f, lowpassEndHz = 7000f, highpassHz = 2000f,
+                volume = 0.18f, voices = 1, perSecond = 0.3f, alsoPlay = SoundIds.CometTone,
+            },
+            new SoundDef
+            {
+                id = SoundIds.CometTone, note = "혜성의 높은 음: 아주 작게 떨리는 사인", wave = Wave.Sine, freqHz = 2093f, detuneCents = 14f,
+                attackSec = 1f, decaySec = 0.5f, sustain = 0.7f, durationSec = 2.4f, releaseSec = 1.8f,
+                echoSec = 0.4f, echoFeedback = 0.4f, echoMix = 0.3f,
+                volume = 0.05f, voices = 1, perSecond = 0.3f,
+            },
+            new SoundDef
+            {
+                id = SoundIds.DustPulse, note = "먼지 맥동: 아주 작은 \"솨\"", wave = Wave.Noise, noiseMix = 1f,
+                attackSec = 0.3f, decaySec = 0.3f, sustain = 0.5f, durationSec = 0.6f, releaseSec = 0.7f,
+                lowpassHz = 900f, lowpassEndHz = 2200f, highpassHz = 200f,
+                volume = 0.1f, voices = 1, perSecond = 0.5f,
+            },
+            new SoundDef
+            {
+                id = SoundIds.DustCluster, note = "먼지 무리: 반짝", wave = Wave.Sine, freqHz = 2637f,
+                chordSemis = new[] { 0f, 7f, 12f }, arpStepSec = 0.03f,
+                attackSec = 0.002f, decaySec = 0.12f, sustain = 0f, durationSec = 0.12f, releaseSec = 0.2f,
+                echoSec = 0.15f, echoFeedback = 0.3f, echoMix = 0.25f,
+                volume = 0.1f, voices = 2, perSecond = 2f,
+            },
+            new SoundDef
+            {
+                id = SoundIds.Debris, note = "잔해: 톡", wave = Wave.Triangle, freqHz = 330f, glideToRatio = 0.8f,
+                attackSec = 0.001f, decaySec = 0.05f, sustain = 0f, durationSec = 0.05f, releaseSec = 0.06f, lowpassHz = 2500f,
+                volume = 0.12f, pitchJitterSemis = 1.5f, voices = 3, perSecond = 4f,
+            },
+            new SoundDef
+            {
+                id = SoundIds.RunStart, note = "판 시작: 짧은 상승음", wave = Wave.Triangle, freqHz = 261.63f, glideToRatio = 2f, glideSec = 0.35f,
+                chordSemis = new[] { 0f, 7f }, detuneCents = 6f,
+                attackSec = 0.05f, decaySec = 0.2f, sustain = 0.4f, durationSec = 0.35f, releaseSec = 0.3f, lowpassHz = 2500f,
+                echoSec = 0.2f, echoFeedback = 0.3f, echoMix = 0.2f,
+                volume = 0.22f, voices = 1, perSecond = 1f,
+            },
+            new SoundDef
+            {
+                id = SoundIds.LastPulse, note = "막판 10초: 맥박 (초마다, 0초에 가까울수록 조금 높게)", wave = Wave.Sine, freqHz = 65f, glideToRatio = 0.7f, glideSec = 0.12f,
+                partialRatios = new[] { 1f, 2f }, partialGains = new[] { 1f, 0.3f }, partialDamp = 8f,
+                attackSec = 0.003f, decaySec = 0.12f, sustain = 0f, durationSec = 0.12f, releaseSec = 0.15f, lowpassHz = 800f,
+                volume = 0.32f, voices = 1, perSecond = 3f,
+            },
+            new SoundDef
+            {
+                id = SoundIds.FirstTier, note = "새 티어 첫 완성: 특별한 차임 (게임 전체 10번)", wave = Wave.Sine, freqHz = 783.99f,
+                chordSemis = new[] { 0f, 4f, 7f, 12f, 16f, 19f }, arpStepSec = 0.08f,
+                partialRatios = new[] { 1f, 2f, 2.76f, 5.4f }, partialGains = new[] { 1f, 0.35f, 0.25f, 0.1f }, partialDamp = 1.5f,
+                attackSec = 0.003f, decaySec = 1f, sustain = 0.15f, durationSec = 1f, releaseSec = 1.5f,
+                echoSec = 0.33f, echoFeedback = 0.45f, echoMix = 0.35f,
+                volume = 0.45f, voices = 1, perSecond = 1f, duck = 0.6f, duckHoldSec = 2f,
+            },
+            new SoundDef
+            {
+                id = SoundIds.Transition, note = "화면 전환: 짧은 쉭", group = SoundGroup.Ui, wave = Wave.Noise, noiseMix = 1f,
+                attackSec = 0.08f, decaySec = 0.08f, sustain = 0.4f, durationSec = 0.15f, releaseSec = 0.15f,
+                lowpassHz = 800f, lowpassEndHz = 3500f, highpassHz = 300f,
+                volume = 0.12f, voices = 1, perSecond = 4f,
+            },
+            new SoundDef
+            {
+                id = SoundIds.Button, note = "버튼: 작은 클릭", group = SoundGroup.Ui, wave = Wave.Triangle, freqHz = 1760f,
+                attackSec = 0.001f, decaySec = 0.02f, sustain = 0f, durationSec = 0.02f, releaseSec = 0.03f, highpassHz = 500f,
+                volume = 0.22f, voices = 2, perSecond = 12f,
+            },
+            new SoundDef
+            {
+                id = SoundIds.RollTick, note = "결과 수입 굴림: 숫자가 오르는 동안 빠른 틱 (조금씩 높아짐)", group = SoundGroup.Ui, wave = Wave.Sine, freqHz = 2093f,
+                attackSec = 0.001f, decaySec = 0.025f, sustain = 0f, durationSec = 0.025f, releaseSec = 0.02f,
+                volume = 0.12f, voices = 3, perSecond = 30f,
+            },
+            new SoundDef
+            {
+                id = SoundIds.SupernovaCollapse, note = "초신성 무너짐: 길게 내려가는 저음, 그 뒤 정적", wave = Wave.Saw, freqHz = 220f, glideToRatio = 0.15f,
+                detuneCents = 18f, noiseMix = 0.2f,
+                attackSec = 0.4f, decaySec = 0.5f, sustain = 0.8f, durationSec = 2.2f, releaseSec = 0.4f,
+                lowpassHz = 3000f, lowpassEndHz = 120f,
+                volume = 0.55f, voices = 1, perSecond = 0.2f, duck = 1f, duckHoldSec = 3f,
+            },
+            new SoundDef
+            {
+                id = SoundIds.SupernovaBlast, note = "초신성 폭발: 가장 큰 소리", wave = Wave.Sine, freqHz = 55f, glideToRatio = 0.5f, glideSec = 1f, noiseMix = 0.55f,
+                attackSec = 0.002f, decaySec = 1.2f, sustain = 0.3f, durationSec = 1.5f, releaseSec = 3f,
+                lowpassHz = 6000f, lowpassEndHz = 150f,
+                echoSec = 0.35f, echoFeedback = 0.5f, echoMix = 0.35f,
+                volume = 0.9f, voices = 1, perSecond = 0.2f, duck = 1f, duckHoldSec = 4f, alsoPlay = SoundIds.SupernovaShimmer,
+            },
+            new SoundDef
+            {
+                id = SoundIds.SupernovaShimmer, note = "초신성의 빛: 폭발 뒤 길게 남는 높은 화음", wave = Wave.Sine, freqHz = 1046.5f,
+                chordSemis = new[] { 0f, 7f, 12f, 16f, 19f, 24f }, arpStepSec = 0.12f, detuneCents = 8f,
+                attackSec = 0.6f, decaySec = 1.5f, sustain = 0.4f, durationSec = 3f, releaseSec = 3f,
+                echoSec = 0.45f, echoFeedback = 0.5f, echoMix = 0.4f,
+                volume = 0.25f, voices = 1, perSecond = 0.2f,
+            },
+            new SoundDef
+            {
+                id = SoundIds.TitleEnter, note = "타이틀에서 들어가기: 상승음 (먼지가 빨려 드는 0.6초 전환과 같이)", group = SoundGroup.Ui, wave = Wave.Triangle, freqHz = 196f,
+                glideToRatio = 4f, glideSec = 0.6f, chordSemis = new[] { 0f, 7f, 12f }, detuneCents = 8f, noiseMix = 0.15f,
+                attackSec = 0.3f, decaySec = 0.2f, sustain = 0.8f, durationSec = 0.6f, releaseSec = 0.6f,
+                lowpassHz = 800f, lowpassEndHz = 6000f,
+                echoSec = 0.25f, echoFeedback = 0.35f, echoMix = 0.3f,
+                volume = 0.35f, voices = 1, perSecond = 1f, duck = 0.5f, duckHoldSec = 1f,
+            },
         };
 
         Dictionary<string, SoundDef> byId;
@@ -412,10 +572,32 @@ namespace Incremental
         public const string Gate = "gate";
         public const string GateSwell = "gate_swell";
         public const string RunEnd = "run_end";
+        public const string CrystalAppear = "crystal_appear";
+        public const string CrystalEnd = "crystal_end";
+        public const string OrbitPass = "orbit_pass";
+        public const string Meteor = "meteor";
+        public const string MeteorSizzle = "meteor_sizzle";
+        public const string Comet = "comet";
+        public const string CometTone = "comet_tone";
+        public const string DustPulse = "dust_pulse";
+        public const string DustCluster = "dust_cluster";
+        public const string Debris = "debris";
+        public const string RunStart = "run_start";
+        public const string LastPulse = "last_pulse";
+        public const string FirstTier = "first_tier";
+        public const string Transition = "transition";
+        public const string Button = "button";
+        public const string RollTick = "roll_tick";
+        public const string SupernovaCollapse = "supernova_collapse";
+        public const string SupernovaBlast = "supernova_blast";
+        public const string SupernovaShimmer = "supernova_shimmer";
+        public const string TitleEnter = "title_enter";
 
         public static readonly string[] Required =
         {
             HoldStart, Complete, Bundle, CrystalTake, Implode, BlackHoleInhale, BlackHoleRelease, NodeBuy, Gate, RunEnd,
+            CrystalAppear, CrystalEnd, OrbitPass, Meteor, Comet, DustPulse, DustCluster, Debris, RunStart, LastPulse, FirstTier,
+            Transition, Button, RollTick, SupernovaCollapse, SupernovaBlast, TitleEnter,
         };
     }
 }

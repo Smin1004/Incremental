@@ -129,6 +129,7 @@ namespace Incremental
             int slot = -1;
             for (int i = 0; i < meteors.Length; i++) if (!meteors[i].active) { slot = i; break; }
             if (slot < 0) return;
+            root.Sound.Play(SoundIds.Meteor);
             ref Meteor m = ref meteors[slot];
             float ppu = (float)p.pixelsPerUnit;
             Rect area = root.CameraArea();

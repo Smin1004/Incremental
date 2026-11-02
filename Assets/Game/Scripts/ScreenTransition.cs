@@ -46,6 +46,8 @@ namespace Incremental
         /// </summary>
         public void Play(Action switchScreens, bool fromRun = false)
         {
+            // 30 §2: the whoosh plays whatever the effect intensity (sound follows the volume only, 30 §1-6).
+            if (root.Sound != null) root.Sound.Play(SoundIds.Transition);
             float fx = Mathf.Clamp01(root.EffectIntensity);
             float want = theme.transitionSec * fx;
             if (Running)
