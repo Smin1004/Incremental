@@ -189,12 +189,6 @@ namespace Incremental
     }
 
     /// <summary>
-    /// The look of the UI in one asset (26 §4): fonts, the palette and shapes of each visual direction, the type scale,
-    /// animation times and the time bar. The views hold no colors or numbers of their own; the field initializers
-    /// here are the seed of the asset, as with GameParams.
-    /// </summary>
-    [CreateAssetMenu(menuName = "Incremental/UI Theme", fileName = "UITheme")]
-    /// <summary>
     /// 30 §4-5 (17th pass): the title screen, the options panel and the Esc menu. Sizes are canvas units at the 1080p
     /// reference. The title has three layouts from the stage 1 drafts (0 A centered, 1 B left column, 2 C title over
     /// the body); the debug key Y cycles them while the title is open.
@@ -244,6 +238,12 @@ namespace Incremental
         public Color veil = new Color(0f, 0f, 0.02f, 0.55f);
     }
 
+    /// <summary>
+    /// The look of the UI in one asset (26 §4): fonts, the palette and shapes of each visual direction, the type scale,
+    /// animation times and the time bar. The views hold no colors or numbers of their own; the field initializers
+    /// here are the seed of the asset, as with GameParams.
+    /// </summary>
+    [CreateAssetMenu(menuName = "Incremental/UI Theme", fileName = "UITheme")]
     public sealed class UITheme : ScriptableObject
     {
         [Header("Font (26 §4)")]
