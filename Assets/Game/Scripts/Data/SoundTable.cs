@@ -113,20 +113,20 @@ namespace Incremental
     [Serializable]
     public sealed class RainParams
     {
-        public float grainHzMin = 2500f;
-        public float grainHzMax = 7000f;
+        public float grainHzMin = 1800f;
+        public float grainHzMax = 4500f;
         [Tooltip("Decay time of one tick.")]
-        public float grainSec = 0.025f;
+        public float grainSec = 0.02f;
         [Tooltip("Ticks per second at most.")]
-        public float maxGrainsPerSec = 120f;
+        public float maxGrainsPerSec = 40f;
         [Tooltip("Captures per second that give half of maxGrainsPerSec (the curve flattens above it).")]
         public float capturedForHalf = 300f;
         [Tooltip("Gain at a trickle and at full density.")]
-        [Range(0f, 1f)] public float gainLo = 0.05f;
-        [Range(0f, 1f)] public float gainHi = 0.12f;
+        [Range(0f, 1f)] public float gainLo = 0.03f;
+        [Range(0f, 1f)] public float gainHi = 0.07f;
         [Tooltip("Seconds the captured-per-second reading is smoothed over.")]
         public float smoothingSec = 0.25f;
-        public float highpassHz = 1500f;
+        public float highpassHz = 1200f;
     }
 
     /// <summary>
@@ -210,7 +210,7 @@ namespace Incremental
         [Tooltip("Each completion adds 0..this degrees at random, so a run of them is a melody and not one note.")]
         public int completeDegreeSpread = 2;
         [Tooltip("Loudness × (1 + this × (tier − 1)): the rare big bodies are louder (30 §1-5).")]
-        public float completeVolumePerTier = 0.06f;
+        public float completeVolumePerTier = 0.04f;
         [Tooltip("x N bundles: from each count on, one more chord note (30 §2: x3 / x10 / x30).")]
         public float[] bundleThresholds = { 3f, 10f, 30f };
         [Tooltip("Scale degrees of those chord notes over the body's own note.")]
@@ -251,7 +251,7 @@ namespace Incremental
         [Range(0f, 1f)] public float blackHoleDuck = 0.7f;
 
         [Header("Background music (30 §3 (가))")]
-        [Tooltip("The draft a launch starts with: 1, 2, or 0 for none. The debug key I cycles them.")]
+        [Tooltip("The draft a launch starts with: 1, or 0 for none. The debug key I turns it off and on. 11/4: draft 1 chosen, draft 2 removed.")]
         public int bgmDraft = 1;
         [Tooltip("Seconds of the fade when the draft changes.")]
         public float bgmSwitchFadeSec = 0.4f;
@@ -259,23 +259,13 @@ namespace Incremental
         {
             new BgmParams
             {
-                id = "draft1", note = "낮은 드론 + 느린 화음. 링 4부터 화음, 링 8부터 아주 작은 반짝임", gain = 0.3f, rootHz = 65.41f,
+                id = "draft1", note = "낮은 드론 + 느린 화음, 링 6부터 아주 작은 반짝임 (11/4 채택, 화음은 링 1부터)", gain = 0.3f, rootHz = 65.41f,
                 droneGain = 0.55f, droneLowpassHz = 260f, droneFromRing = 1,
                 chordGain = 0.35f, chordWave = Wave.Triangle, chordSec = 10f, chordFadeSec = 4f,
-                chordRoots = new[] { 12f, 9f, 5f, 7f }, chordShape = new[] { 0f, 7f, 14f }, chordDetuneCents = 5f, chordLowpassHz = 700f, chordFromRing = 4,
-                sparkleGain = 0.08f, sparklePerSec = 0.25f, sparkleSemis = 48f, sparkleDecaySec = 1.6f, sparkleFromRing = 8,
+                chordRoots = new[] { 12f, 9f, 5f, 7f }, chordShape = new[] { 0f, 7f, 14f }, chordDetuneCents = 5f, chordLowpassHz = 700f, chordFromRing = 1,
+                sparkleGain = 0.08f, sparklePerSec = 0.25f, sparkleSemis = 48f, sparkleDecaySec = 1.6f, sparkleFromRing = 6,
                 echoSec = 0.6f, echoFeedback = 0.55f, echoMix = 0.3f, echoStereoRatio = 1.33f,
                 ringBrightness = new[] { 0.6f, 0.65f, 0.7f, 0.8f, 0.9f, 1f, 1.1f, 1.25f, 1.4f, 1.6f, 1.8f },
-            },
-            new BgmParams
-            {
-                id = "draft2", note = "패드 + 높은 반짝임. 링 6부터 낮은 드론", gain = 0.3f, rootHz = 65.41f,
-                droneGain = 0.3f, droneLowpassHz = 220f, droneFromRing = 6,
-                chordGain = 0.45f, chordWave = Wave.Saw, chordSec = 7f, chordFadeSec = 3f,
-                chordRoots = new[] { 12f, 17f, 9f, 14f }, chordShape = new[] { 0f, 4f, 7f, 14f }, chordDetuneCents = 12f, chordLowpassHz = 650f, chordFromRing = 1,
-                sparkleGain = 0.22f, sparklePerSec = 1.4f, sparkleSemis = 48f, sparkleDecaySec = 0.9f, sparkleFromRing = 1,
-                echoSec = 0.42f, echoFeedback = 0.6f, echoMix = 0.4f, echoStereoRatio = 1.4f,
-                ringBrightness = new[] { 0.55f, 0.6f, 0.7f, 0.75f, 0.85f, 0.95f, 1.05f, 1.2f, 1.35f, 1.5f, 1.7f },
             },
         };
 
@@ -291,19 +281,20 @@ namespace Incremental
             },
             new SoundDef
             {
-                id = SoundIds.Complete, note = "천체 완성: 짧은 종소리, 5음 음계. 티어가 높을수록 낮고 길게", wave = Wave.Sine, freqHz = 523.25f,
-                partialRatios = new[] { 1f, 2f, 2.76f, 5.4f }, partialGains = new[] { 1f, 0.3f, 0.25f, 0.1f }, partialDamp = 3f,
-                attackSec = 0.003f, decaySec = 0.5f, sustain = 0f, durationSec = 0.5f, releaseSec = 0.6f,
-                echoSec = 0.28f, echoFeedback = 0.35f, echoMix = 0.25f,
-                volume = 0.32f, voices = 6, perSecond = 6f,
+                id = SoundIds.Complete, note = "천체 완성: 부드럽고 둥근 음 (11/4 회신 \"딩딩거림 거슬림\" → 종소리 배음을 빼고 한 옥타브 낮게, 작게), 5음 음계. 티어가 높을수록 낮고 길게",
+                wave = Wave.Sine, freqHz = 261.63f,
+                partialRatios = new[] { 1f, 2f }, partialGains = new[] { 1f, 0.12f }, partialDamp = 6f,
+                attackSec = 0.02f, decaySec = 0.45f, sustain = 0f, durationSec = 0.45f, releaseSec = 0.5f, lowpassHz = 1600f,
+                echoSec = 0.3f, echoFeedback = 0.3f, echoMix = 0.2f,
+                volume = 0.2f, voices = 4, perSecond = 3f,
             },
             new SoundDef
             {
-                id = SoundIds.Bundle, note = "×N 묶음: 완성음 위에 쌓이는 화음 음 하나", wave = Wave.Triangle, freqHz = 523.25f,
-                partialRatios = new[] { 1f, 2f, 3f }, partialGains = new[] { 1f, 0.25f, 0.1f }, partialDamp = 2f,
+                id = SoundIds.Bundle, note = "×N 묶음: 완성음 위에 쌓이는 화음 음 하나 (11/4 완성음과 같이 부드럽게)", wave = Wave.Sine, freqHz = 261.63f,
+                partialRatios = new[] { 1f, 2f }, partialGains = new[] { 1f, 0.12f }, partialDamp = 4f, lowpassHz = 1800f,
                 attackSec = 0.01f, decaySec = 0.6f, sustain = 0.1f, durationSec = 0.6f, releaseSec = 0.8f,
                 echoSec = 0.3f, echoFeedback = 0.4f, echoMix = 0.3f,
-                volume = 0.22f, voices = 6, perSecond = 20f, duck = 0.25f, duckHoldSec = 0.5f,
+                volume = 0.15f, voices = 6, perSecond = 20f, duck = 0.25f, duckHoldSec = 0.5f,
             },
             new SoundDef
             {
@@ -444,7 +435,7 @@ namespace Incremental
             {
                 id = SoundIds.Debris, note = "잔해: 톡", wave = Wave.Triangle, freqHz = 330f, glideToRatio = 0.8f,
                 attackSec = 0.001f, decaySec = 0.05f, sustain = 0f, durationSec = 0.05f, releaseSec = 0.06f, lowpassHz = 2500f,
-                volume = 0.12f, pitchJitterSemis = 1.5f, voices = 3, perSecond = 4f,
+                volume = 0.07f, pitchJitterSemis = 1.5f, voices = 2, perSecond = 1.5f,
             },
             new SoundDef
             {

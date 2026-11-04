@@ -216,7 +216,7 @@ namespace Incremental
     public sealed class BgmStream : SoundStream
     {
         public volatile int ring = 1;
-        /// <summary>30 §4: on the title only the lowest layer (the drone) plays.</summary>
+        /// <summary>30 §4: on the title every layer plays, whatever the ring (11/4: the drone alone was not heard on laptop speakers).</summary>
         public volatile bool titleMode;
         BgmParams p;
         float[] scale = { 0f, 2f, 4f, 7f, 9f };
@@ -283,8 +283,8 @@ namespace Incremental
             float tg = targetGain * q.gain;
             bool title = titleMode;
             float wantDrone = title || rg >= q.droneFromRing ? 1f : 0f;
-            float wantChord = !title && rg >= q.chordFromRing ? 1f : 0f;
-            float wantSparkle = !title && rg >= q.sparkleFromRing ? 1f : 0f;
+            float wantChord = title || rg >= q.chordFromRing ? 1f : 0f;
+            float wantSparkle = title || rg >= q.sparkleFromRing ? 1f : 0f;
             float spChance = q.sparklePerSec / sampleRate;
             float spDecay = (float)Math.Exp(-1.0 / (Math.Max(0.01, q.sparkleDecaySec) * sampleRate));
             double dt = 1.0 / sampleRate;
