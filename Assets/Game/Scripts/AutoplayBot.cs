@@ -47,6 +47,9 @@ namespace Incremental
         public bool chaseCrystals = true;
         [Tooltip("Seconds of a crystal's life the bot keeps in hand when deciding whether it can still reach it.")]
         public double chaseMarginSec = 0.3;
+        [Tooltip("Node ids whose first level is bought before anything else as soon as it can be (empty = cheapest first only). " +
+                 "16th pass §7.2: ability_crystal, to play like the developer who bought it in ring 2.")]
+        public string[] buyFirst = new string[0];
 
         GameRoot root;
         Vector2 cursor;
@@ -233,6 +236,9 @@ namespace Incremental
         int BuyCheapestUntilBroke()
         {
             int bought = 0;
+            if (buyFirst != null)
+                foreach (var id in buyFirst)
+                    if (root.Meta.GetLevel(id) == 0 && Shop.CanBuy(root.nodeTable, root.Meta, id) && root.TryBuy(id)) bought++;
             for (int guard = 0; guard < 200; guard++)
             {
                 var n = ChooseNext(root.nodeTable, root.Meta, gateSaving, scratch);
