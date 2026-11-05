@@ -15,8 +15,9 @@ namespace Incremental
         /// 5: skill tree v2 (29, Q9): the tree is reset and what was spent on it is given back.
         /// 6: the rule nodes of 29 §10.1 left the tree; what was spent on them is given back, the rest of the tree stays.
         /// 7: 28 §7.3-6 (16th pass): the stat lines went from 5 to 4 levels a node, each level worth 5/4 as much.
+        /// 8: developer play 11/5 (16th pass): the same nodes from 4 to 3 levels, each level worth 4/3 as much.
         /// </summary>
-        public const int CurrentVersion = 7;
+        public const int CurrentVersion = 8;
 
         /// <summary>
         /// v6 → v7: ids of the nodes whose levels went from 5 to 4 (the stat lines of SkillTreeSeed with LineLevels, the
@@ -38,6 +39,9 @@ namespace Incremental
 
         /// <summary>v6 → v7: a level of 5 becomes 4, and every other level the nearest share of it (round(level × 4 / 5)).</summary>
         public static int RescaleLevelV7(int level) => level <= 0 ? level : System.Math.Min(4, (int)System.Math.Round(level * 4.0 / 5.0, System.MidpointRounding.AwayFromZero));
+
+        /// <summary>v7 → v8: the same nodes as v7 (<see cref="RescaledInV7"/>), 4 levels to 3 (round(level × 3 / 4)).</summary>
+        public static int RescaleLevelV8(int level) => level <= 0 ? level : System.Math.Min(3, (int)System.Math.Round(level * 3.0 / 4.0, System.MidpointRounding.AwayFromZero));
 
         /// <summary>
         /// 29 §10.1 (14th pass): the rule nodes taken out of the tree. Their effect code stays, so a later pass may put one
@@ -103,7 +107,12 @@ namespace Incremental
                 ToV7(d);
                 d.version = 7;
             }
-            // Future steps: if (d.version == 7) { ...; d.version = 8; }
+            if (d.version == 7)
+            {
+                ToV8(d);
+                d.version = 8;
+            }
+            // Future steps: if (d.version == 8) { ...; d.version = 9; }
 
             if (d.version > CurrentVersion)
                 Debug.LogWarning($"[Save] save version {d.version} is newer than this build ({CurrentVersion}); loading what is known.");
@@ -226,6 +235,21 @@ namespace Incremental
                 l.level = to;
             }
             Debug.Log($"[Save] v6 -> v7 (stat lines 5 -> 4 levels, 28 §7.3-6): {changed} node levels rescaled");
+        }
+
+        /// <summary>v7 → v8 (developer play 11/5): the stat lines from 4 to 3 levels a node, the same way as <see cref="ToV7"/>.</summary>
+        static void ToV8(SaveData d)
+        {
+            if (d.meta == null || d.meta.upgradeLevels == null) return;
+            int changed = 0;
+            foreach (var l in d.meta.upgradeLevels)
+            {
+                if (l == null || !RescaledInV7(l.id)) continue;
+                int to = RescaleLevelV8(l.level);
+                if (to != l.level) changed++;
+                l.level = to;
+            }
+            Debug.Log($"[Save] v7 -> v8 (stat lines 4 -> 3 levels): {changed} node levels rescaled");
         }
 
         /// <summary>Replaces missing collections with empty ones and clamps impossible values.</summary>

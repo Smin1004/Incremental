@@ -7,7 +7,7 @@ namespace Incremental.Tests
 {
     /// <summary>
     /// 16th pass, the balance pass (28 §7): the spawn multiplier stacking flag (W4), the stat lines at 4 levels a node
-    /// (28 §7.3-6) and the v6 → v7 save step that goes with it.
+    /// (28 §7.3-6) and the v6 → v7 save step that goes with it; then 3 levels and v7 → v8 (developer play 11/5).
     /// </summary>
     public class BalanceTests
     {
@@ -27,29 +27,29 @@ namespace Incremental.Tests
         }
 
         [Test]
-        public void TreeLevels_StayAtMost480()
+        public void TreeLevels_StayAtMost400()
         {
             int sum = 0;
             foreach (var n in ProjectNodes().nodes)
                 if (n != null && n.enabled && n.maxLevel > 0) sum += n.maxLevel;
-            Assert.LessOrEqual(sum, 480, "28 §7.3-6: the stat lines went from 5 to 4 levels a node");
+            Assert.LessOrEqual(sum, 400, "the stat lines went from 5 to 4 (28 §7.3-6), then to 3 levels a node");
         }
 
         [Test]
-        public void EveryRescaledNode_HasFourLevels()
+        public void EveryRescaledNode_HasThreeLevels()
         {
             int seen = 0;
             foreach (var n in ProjectNodes().nodes)
             {
                 if (n == null || !SaveMigration.RescaledInV7(n.id)) continue;
-                Assert.AreEqual(4, n.maxLevel, n.id);
+                Assert.AreEqual(3, n.maxLevel, n.id);
                 seen++;
             }
             Assert.Greater(seen, 70, "the v7 prefixes still name the stat lines");
         }
 
         [Test]
-        public void V6Save_LevelsRescaledToFourOfFive()
+        public void V6Save_LevelsRescaledToFourOfFive_ThenThreeOfFour()
         {
             var levels = new List<UpgradeLevel>
             {
@@ -63,12 +63,33 @@ namespace Incremental.Tests
             var d = new SaveData { version = 6, meta = new MetaState { upgradeLevels = levels, unlockedMaxTier = 3 } };
             d = SaveMigration.Migrate(d);
             Assert.AreEqual(SaveMigration.CurrentVersion, d.version);
-            Assert.AreEqual(4, d.meta.GetLevel("sale_r3"), "full stays full");
-            Assert.AreEqual(2, d.meta.GetLevel("pull_r2"), "3 of 5 -> 2 of 4");
+            Assert.AreEqual(3, d.meta.GetLevel("sale_r3"), "full stays full");
+            Assert.AreEqual(2, d.meta.GetLevel("pull_r2"), "3 of 5 -> 2 of 4 -> 2 of 3");
             Assert.AreEqual(1, d.meta.GetLevel("time_side_r4"));
             Assert.AreEqual(7, d.meta.GetLevel("sale_r11"), "endless nodes keep their levels");
             Assert.AreEqual(3, d.meta.GetLevel("mass_r5"), "3-level nodes are untouched");
             Assert.AreEqual(1, d.meta.GetLevel("gate_t2"));
+        }
+
+        [Test]
+        public void V7Save_LevelsRescaledToThreeOfFour()
+        {
+            var levels = new List<UpgradeLevel>
+            {
+                new UpgradeLevel { id = "sale_r3", level = 4 },
+                new UpgradeLevel { id = "pull_r2", level = 2 },
+                new UpgradeLevel { id = "chance_medium_r4", level = 1 },
+                new UpgradeLevel { id = "sale_r11", level = 7 },
+                new UpgradeLevel { id = "mass_r5", level = 3 },
+            };
+            var d = new SaveData { version = 7, meta = new MetaState { upgradeLevels = levels, unlockedMaxTier = 4 } };
+            d = SaveMigration.Migrate(d);
+            Assert.AreEqual(8, d.version);
+            Assert.AreEqual(3, d.meta.GetLevel("sale_r3"), "full stays full");
+            Assert.AreEqual(2, d.meta.GetLevel("pull_r2"), "2 of 4 -> 2 of 3 (1.5 rounds up)");
+            Assert.AreEqual(1, d.meta.GetLevel("chance_medium_r4"));
+            Assert.AreEqual(7, d.meta.GetLevel("sale_r11"), "endless nodes keep their levels");
+            Assert.AreEqual(3, d.meta.GetLevel("mass_r5"), "3-level nodes are untouched");
         }
     }
 }

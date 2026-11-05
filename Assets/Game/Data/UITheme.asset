@@ -513,6 +513,8 @@ MonoBehaviour:
     pulseHz: 0.6
     pulseGlow: 0.45
     pulseScale: 0.08
+    affordableHalo: {r: 1, g: 0.95, b: 0.7, a: 0.7}
+    unaffordableDim: 0.6
     categoryColors:
     - {r: 0.95, g: 0.74, b: 0.32, a: 1}
     - {r: 0.25, g: 0.78, b: 0.74, a: 1}
@@ -522,7 +524,7 @@ MonoBehaviour:
     ruleSize: 34
     iconInk: {r: 1, g: 0.98, b: 0.92, a: 1}
     iconInkDim: {r: 0.86, g: 0.9, b: 1, a: 0.8}
-    discBright: {x: 1, y: 0.85, z: 0.6, w: 0.38}
+    discBright: {x: 1, y: 0.85, z: 1, w: 0.38}
     discLockedBright: 0.22
     previewInk: {r: 0.62, g: 0.66, b: 0.75, a: 0.55}
     edgeWidth: 2

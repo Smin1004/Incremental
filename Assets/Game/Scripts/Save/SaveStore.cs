@@ -108,8 +108,8 @@ namespace Incremental
         /// <summary>Migrates; a save that migration replaces with a new game is first copied to save.v&lt;n&gt;_&lt;time&gt;.json.</summary>
         SaveData Migrate(SaveData data, string sourcePath)
         {
-            // 14th pass: the v5 → v6 refund changes the tree too, so that save is kept as well; so does v6 → v7 (16th pass).
-            if (SaveMigration.ResetsProgress(data.version) || SaveMigration.ResetsTree(data.version) || data.version == 5 || data.version == 6)
+            // 14th pass: the v5 → v6 refund changes the tree too, so that save is kept as well; so does v6 → v7 and v7 → v8 (16th pass).
+            if (SaveMigration.ResetsProgress(data.version) || SaveMigration.ResetsTree(data.version) || data.version == 5 || data.version == 6 || data.version == 7)
             {
                 string copy = Path.Combine(Dir, "save.v" + data.version + "_" + DateTime.Now.ToString("yyyyMMdd_HHmmss", CultureInfo.InvariantCulture) + ".json");
                 try

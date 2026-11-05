@@ -299,7 +299,7 @@ namespace Incremental
                 switch (state)
                 {
                     case NodeState.Maxed: bright = st.discBright.x; glowA = 0.6f; break;
-                    case NodeState.Owned: bright = st.discBright.y; glowA = 0.3f; break;
+                    case NodeState.Owned: bright = st.discBright.y * (affordable ? 1f : st.unaffordableDim); glowA = affordable ? 0.3f : 0.1f; break;
                     case NodeState.Available: bright = affordable ? st.discBright.z : st.discBright.w; glowA = affordable ? 0.25f : 0.08f; break;
                     default: bright = st.discLockedBright; glowA = 0f; break;
                 }
@@ -308,7 +308,10 @@ namespace Incremental
                 var ink = level > 0 ? st.iconInk : st.iconInkDim;
                 if (state == NodeState.Locked) ink.a *= 0.6f;
                 w.icon.Ink = ink;
-                w.glow.color = new Color(tint.r, tint.g, tint.b, Mathf.Clamp01(glowA + st.pulseGlow * breath));
+                // Developer play 11/5: what can be bought now has to read at a glance, so it gets its own halo color.
+                w.glow.color = affordable
+                    ? new Color(st.affordableHalo.r, st.affordableHalo.g, st.affordableHalo.b, Mathf.Clamp01(st.affordableHalo.a + st.pulseGlow * breath))
+                    : new Color(tint.r, tint.g, tint.b, Mathf.Clamp01(glowA + st.pulseGlow * breath));
                 float s = 1f + st.pulseScale * breath;
                 w.core.transform.localScale = new Vector3(s, s, 1f);
 
@@ -632,6 +635,7 @@ namespace Incremental
                 }
                 tooltipBody.text = sb.ToString();
             }
+            FitTooltip();
 
             var mouse = Mouse.current;
             Vector2 screen = mouse != null ? mouse.position.ReadValue() : (Vector2)RectTransformUtility.WorldToScreenPoint(null, w.rt.position);
@@ -817,7 +821,25 @@ namespace Incremental
                 new Vector2(pad, -pad * 0.75f - titleH - pad * 0.25f), new Vector2(w, st.tooltipSize.y - titleH - pad * 2f));
             // TextMeshPro: extra line space in hundredths of an em.
             tooltipBody.lineSpacing = 12f;
+            // Developer play 11/5: a long effect ran past the box; it wraps now and the box grows to fit (FitTooltip).
+            tooltipTitle.textWrappingMode = TextWrappingModes.Normal;
+            tooltipBody.textWrappingMode = TextWrappingModes.Normal;
             tooltip.gameObject.SetActive(false);
+        }
+
+        /// <summary>Grows the tooltip downward to the wrapped title and body; never smaller than UITheme tooltipSize.</summary>
+        void FitTooltip()
+        {
+            float pad = st.tooltipPaddingPx;
+            float w = st.tooltipSize.x - pad * 2f;
+            float titleH = Mathf.Max(theme.sizeBody * theme.lineHeight, tooltipTitle.GetPreferredValues(tooltipTitle.text, w, 0f).y);
+            float bodyH = tooltipBody.GetPreferredValues(tooltipBody.text, w, 0f).y;
+            var title = tooltipTitle.rectTransform;
+            title.sizeDelta = new Vector2(w, titleH);
+            var body = tooltipBody.rectTransform;
+            body.anchoredPosition = new Vector2(pad, -pad * 0.75f - titleH - pad * 0.25f);
+            body.sizeDelta = new Vector2(w, bodyH);
+            tooltip.sizeDelta = new Vector2(st.tooltipSize.x, Mathf.Max(st.tooltipSize.y, pad * 0.75f + titleH + pad * 0.25f + bodyH + pad));
         }
 
         static void SetActive(Component c, bool on)

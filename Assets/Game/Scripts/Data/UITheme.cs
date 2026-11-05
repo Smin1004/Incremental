@@ -83,6 +83,10 @@ namespace Incremental
         public float pulseHz = 0.6f;
         public float pulseGlow = 0.45f;
         public float pulseScale = 0.08f;
+        [Tooltip("A node that can be bought right now gets a halo in this color (alpha = strength, the breath adds to it). " +
+                 "Bought nodes that cannot be raised right now are dimmed by unaffordableDim (developer play 11/5).")]
+        public Color affordableHalo = new Color(1f, 0.95f, 0.7f, 0.7f);
+        public float unaffordableDim = 0.6f;
 
         [Header("Icons (29 §6)")]
         [Tooltip("Disc color per category, index = NodeCategory: 천체, 먼지, 중력, 능력, 시간 (29 §2, provisional).")]
@@ -100,7 +104,7 @@ namespace Incremental
         public Color iconInk = new Color(1f, 0.98f, 0.92f, 1f);
         public Color iconInkDim = new Color(0.86f, 0.9f, 1f, 0.8f);
         [Tooltip("Disc brightness by state, × the category color: maxed, owned, available (affordable), available (short), locked.")]
-        public Vector4 discBright = new Vector4(1f, 0.85f, 0.6f, 0.38f);
+        public Vector4 discBright = new Vector4(1f, 0.85f, 1f, 0.38f);
         public float discLockedBright = 0.22f;
         [Tooltip("29 §6 (Q4): nodes of the next ring show as an outline and their symbol in this color; the rings after it are hidden.")]
         public Color previewInk = new Color(0.62f, 0.66f, 0.75f, 0.55f);

@@ -36,7 +36,7 @@ namespace Incremental.EditorTools
         /// Levels of a stat line's node. 29 §3 split the v1 lines ×5; 28 §7.3-6 (16th pass): the levels summed to 560, more
         /// than 450 purchases, so ×4. A line sums to what it did, each level is worth 5/4 as much.
         /// </summary>
-        public const int LineLevels = 4;
+        public const int LineLevels = 3;
 
         /// <summary>28 §2: seconds of run time per ring (rings 1-10, +90 s in all). The ring 11 endless node is gone (29 §3.4).</summary>
         public const double RunTimePerRing = 9;
@@ -120,7 +120,7 @@ namespace Incremental.EditorTools
         /// <summary>
         /// Per-ring cost multiplier (index = ring), the only knob turned to pace rings (12 §7). 16th pass (28 §7.3-1):
         /// tuned by bot playthroughs from a new game to 5-7 runs in every ring 1-10, spawn multipliers stacked by Multiply
-        /// (Reports/Balance.md §1, §11). Rings 1-2 moved after the developer's play: ring 1 shorter, ring 2 longer (§7.2). Ring 11 has
+        /// (Reports/Balance.md §1, §11). Rings 1-2 moved after the developer's play: ring 1 shorter, ring 2 longer (§7.2); all rings again for 3 levels a node (§7.3). Ring 11 has
         /// only the endless nodes, the dust mass node and the black hole nodes, bought after the ending.
         /// </summary>
         public static double[] RingCostMult()
@@ -128,16 +128,16 @@ namespace Incremental.EditorTools
             if (ringMultOverride != null) return (double[])ringMultOverride.Clone();
             var m = new double[RingCount + 1];
             for (int i = 0; i < m.Length; i++) m[i] = 1;
-            m[1] = 0.95;
-            m[2] = 1.6;
-            m[3] = 0.65;
-            m[4] = 0.62;
-            m[5] = 1.15;
+            m[1] = 1.0;
+            m[2] = 2.1;
+            m[3] = 1.0;
+            m[4] = 1.0;
+            m[5] = 1.6;
             m[6] = 4.6;
-            m[7] = 2.9;
-            m[8] = 19;
-            m[9] = 38;
-            m[10] = 95;
+            m[7] = 3.9;
+            m[8] = 30;
+            m[9] = 50;
+            m[10] = 100;
             return m;
         }
 

@@ -73,17 +73,18 @@ namespace Incremental
         [Tooltip("D3: added to dustRefillBoost per level.")]
         public double refillBoostPerLevel = 1;
         [Tooltip("D4: chance per level that a new dust is golden, and how many times its mass a golden dust weighs.")]
-        public double goldChancePerLevel = 0.001;
-        public double goldMassMult = 30;
+        public double goldChancePerLevel = 0.003;
+        public double goldMassMult = 20;
         [Tooltip("D4 look: color, brightness and size x, and how fast and how deep it twinkles (depth x effect intensity). 14th " +
                  "pass: 2.2 / 1.5 -> 3 / 2.5, so a golden dust is picked out at a glance among 5,000 at ring 7 (the brightness is " +
                  "capped at 2 in the renderer, so the size does most of it). 16th pass (28 §7.2): white gold, 1 Hz, half depth, so " +
-                 "the amplifier crystal is the gold that is seen first.")]
-        public Color goldColor = new Color(1f, 0.94f, 0.8f, 1f);
+                 "the amplifier crystal is the gold that is seen first. Developer play 11/5: too pale and too rare, so a deeper gold, " +
+                 "twinkle 0.35, chance 0.1% -> 0.3% a level and mass x30 -> x20 (at Lv3 about +17% dust mass, was +9%).")]
+        public Color goldColor = new Color(1f, 0.8f, 0.4f, 1f);
         public double goldBright = 3;
         public double goldSizeMult = 2.5;
         public double goldTwinkleHz = 1;
-        public double goldTwinkleDepth = 0.2;
+        public double goldTwinkleDepth = 0.35;
         [Tooltip("D2: by level, the chance that a large dust splits the first time it comes within the gravity range (30 / 50 / 70%).")]
         public double[] splitChancePerLevel = { 0.3, 0.5, 0.7 };
         [Tooltip("D2: pieces a split makes, and each piece's share of the original mass (3 x 0.4 = 120%).")]
@@ -422,22 +423,22 @@ namespace Incremental
             new DustKindDef { id = "base", mass = 1, unlockRing = 0, sizeMult = 1, accelMult = 1, brightMult = 1, shape = DustShape.Dot },
             new DustKindDef
             {
-                id = "medium", mass = 5, unlockRing = 3, baseChance = 0.03, chancePerLevel = 0.03, chanceMaxLevel = 4,
+                id = "medium", mass = 5, unlockRing = 3, baseChance = 0.03, chancePerLevel = 0.04, chanceMaxLevel = 3,
                 sizeMult = 1.7, accelMult = 0.75, brightMult = 1.15, shape = DustShape.Shard,
             },
             new DustKindDef
             {
-                id = "large", mass = 25, unlockRing = 5, baseChance = 0.03, chancePerLevel = 0.015, chanceMaxLevel = 4,
+                id = "large", mass = 25, unlockRing = 5, baseChance = 0.03, chancePerLevel = 0.02, chanceMaxLevel = 3,
                 sizeMult = 2.9, accelMult = 0.55, brightMult = 1.3, shape = DustShape.Clump,
             },
             new DustKindDef
             {
-                id = "crystal", mass = 125, unlockRing = 7, baseChance = 0.02, chancePerLevel = 0.01, chanceMaxLevel = 4,
+                id = "crystal", mass = 125, unlockRing = 7, baseChance = 0.02, chancePerLevel = 0.04 / 3, chanceMaxLevel = 3,
                 sizeMult = 4.9, accelMult = 0.40, brightMult = 1.45, shape = DustShape.Crystal,
             },
             new DustKindDef
             {
-                id = "interstellar", mass = 625, unlockRing = 9, baseChance = 0.02, chancePerLevel = 0.01, chanceMaxLevel = 4,
+                id = "interstellar", mass = 625, unlockRing = 9, baseChance = 0.02, chancePerLevel = 0.04 / 3, chanceMaxLevel = 3,
                 sizeMult = 8.5, accelMult = 0.30, brightMult = 1.6, shape = DustShape.Interstellar,
             },
         };

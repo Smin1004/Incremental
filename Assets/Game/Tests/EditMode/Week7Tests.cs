@@ -462,11 +462,11 @@ namespace Incremental.Tests
         public void MediumDust_ReachesFifteenPercent()
         {
             // 21 §6-3: rings 3-4 fell short of the per-ring mass growth, and the answer was 3% + 3%p x 4.
-            // 29 §3.2: the same 15% over five levels of 2.4%p; 28 §7.3-6: four levels of 3%p.
+            // 29 §3.2: the same 15% over five levels of 2.4%p; 28 §7.3-6: four levels of 3%p; developer play 11/5: three of 4%p.
             var p = ProjectParams();
             var medium = p.DustKind(p.DustKindIndex("medium"));
             Assert.AreEqual(0.03, medium.baseChance, Eps);
-            Assert.AreEqual(0.03, medium.chancePerLevel, Eps);
+            Assert.AreEqual(0.04, medium.chancePerLevel, Eps);
             Assert.AreEqual(0.15, medium.MaxChance, 1e-9, "15% at full level");
         }
 
@@ -493,7 +493,7 @@ namespace Incremental.Tests
             {
                 double mult = t.RingCostMult(ring);
                 Assert.Greater(mult, 0, "ring " + ring);
-                // 16th pass: rings 8-10 are 19 / 38 / 95 against the week 6 I_k (Week6Tests.RingCostMult_IsTheOnlyPerRingKnob_AndStaysSane).
+                // 16th pass: rings 8-10 are 30 / 50 / 100 against the week 6 I_k (Week6Tests.RingCostMult_IsTheOnlyPerRingKnob_AndStaysSane).
                 Assert.LessOrEqual(mult, 100, "ring " + ring + ": a multiplier this large means the measured I_k is wrong, not the pacing");
             }
         }
