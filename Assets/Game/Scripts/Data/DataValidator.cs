@@ -676,6 +676,7 @@ namespace Incremental
                              "the required mass down to 0 (24 §17.2).");
             if (!(p.dustCapCeiling > 0)) r.Errors.Add("GameParams: dustCapCeiling must be > 0 (22 §7).");
             if (p.bundleAt < 0) r.Errors.Add("GameParams: bundleAt must be >= 0 (24 §21.3); 0 switches bundles off.");
+            if (p.endingBodies < 1) r.Errors.Add("GameParams: endingBodies must be >= 1 (1 = the first blue giant starts the ending).");
             if (p.bundleSizeGrowth < 0 || !(p.bundleSizeMax >= 1))
                 r.Errors.Add("GameParams: bundleSizeGrowth must be >= 0 and bundleSizeMax >= 1 (24 §21.3); a bundle is never smaller than one body.");
             if (p.bundlePopMult < 0 || !(p.bundleLabelScale > 0))

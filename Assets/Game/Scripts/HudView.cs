@@ -366,16 +366,18 @@ namespace Incremental
             timeBar.gameObject.SetActive(visible && BarShown);
         }
 
-        public void SetCurrency(double currency, int run)
+        /// <param name="goal">Shown after the run number (ring 11: blue giants made of the ones the ending needs), or null.</param>
+        public void SetCurrency(double currency, int run, string goal = null)
         {
             string value = Fmt.Num(currency);
-            if (value == currencyShown) return;
-            currencyShown = value;
+            string key = value + "|" + run + "|" + goal;
+            if (key == currencyShown) return;
+            currencyShown = key;
             currencyValue.text = value;
             // The run number sits right after the currency, so it moves with the number's width.
             float w = currencyValue.GetPreferredValues(value).x;
             ((RectTransform)runText.transform).anchoredPosition = new Vector2(theme.hudEdgePx + w + theme.hudEdgePx * 0.6f, -theme.hudTopPx - theme.sizeSmall * theme.lineHeight);
-            runText.text = string.Format(UIStrings.HudRun, run);
+            runText.text = goal == null ? string.Format(UIStrings.HudRun, run) : string.Format(UIStrings.HudRun, run) + "   " + goal;
         }
 
         /// <summary>Run income as it will be paid: rounded up once, the same value the result screen shows (14 §8).</summary>

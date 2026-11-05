@@ -358,6 +358,11 @@ namespace Incremental
                  "of its size per body past the first, up to x bundleSizeMax) with a bigger pop (planetPopScale x bundlePopMult) and " +
                  "its x N label x bundleLabelScale. 0 = off: one body per interval, the rest of the mass waits.")]
         public int bundleAt = 3;
+        [Tooltip("The ending starts when this many blue giants (the last tier) have been made in all, this run's included; " +
+                 "1 = the first one, as before. Developer choice 11/5 (report Balance §7.4): ring 11 lasts several runs, " +
+                 "and the HUD shows how many are made. 20,000: the bot makes about 660, 1,300, 2,200, then 3,500 a run there, " +
+                 "so ring 11 takes 8 runs.")]
+        public int endingBodies = 20000;
         [Tooltip("29 §5: the rule nodes' numbers (temporary).")]
         public RuleParams rules = new RuleParams();
         [Tooltip("29 §10.7 S4 무르익는 하늘: the spawn_ramp nodes reach their full share this many seconds into a run (spawn x " +

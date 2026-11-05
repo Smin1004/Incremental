@@ -693,7 +693,21 @@ namespace Incremental
             bool dustVisible = runView || Ending.ShowsDust || (Title != null && Title.ShowsDust);
             DustRenderer.SetVisible(dustVisible);
             TrailRenderer.SetVisible(dustVisible);
-            Hud.SetCurrency(Meta.currency, Meta.runCount);
+            // Ring 11 before the ending: how many blue giants of endingBodies are made (Balance §7.4).
+            int needed = gameParams.endingBodies;
+            string goal = null;
+            if (needed > 1 && Meta.unlockedMaxTier >= celestialTable.MaxTier && Meta.endingRun == 0)
+            {
+                double made = Math.Min(LastTierBodiesMade(), needed);
+                if (made != goalMade || needed != goalNeeded || goalText == null)
+                {
+                    goalMade = made;
+                    goalNeeded = needed;
+                    goalText = string.Format(UIStrings.HudEndingGoal, Fmt.Num(made), Fmt.Num(needed));
+                }
+                goal = goalText;
+            }
+            Hud.SetCurrency(Meta.currency, Meta.runCount, goal);
             if (Run != null)
             {
                 Hud.SetIncome(Run.runIncome);
@@ -947,8 +961,26 @@ namespace Incremental
             }
         }
 
-        /// <summary>True when making this tier starts the ending: the last tier, and the ending was never reached (15 §4.1).</summary>
-        public static bool StartsEnding(MetaState meta, int tier, int maxTier) => tier == maxTier && meta.endingRun == 0;
+        /// <summary>
+        /// True when making this tier starts the ending: the last tier, the ending was never reached (15 §4.1), and
+        /// <paramref name="made"/> (bodies of the last tier in all, this one included) has reached <paramref name="needed"/>
+        /// (GameParams.endingBodies).
+        /// </summary>
+        public static bool StartsEnding(MetaState meta, int tier, int maxTier, double made = 1, int needed = 1) =>
+            tier == maxTier && meta.endingRun == 0 && made >= Math.Max(1, needed);
+
+        double goalMade = -1;
+        int goalNeeded;
+        string goalText;
+
+        /// <summary>Blue giants made in all: finished runs plus this one (the ending counts these against endingBodies).</summary>
+        public double LastTierBodiesMade()
+        {
+            int max = celestialTable.MaxTier;
+            double n = Meta.totalPlanets != null && max - 1 < Meta.totalPlanets.Length ? Meta.totalPlanets[max - 1] : 0;
+            if (Run != null && Run.planetCounts != null && max - 1 < Run.planetCounts.Length) n += Run.planetCounts[max - 1];
+            return n;
+        }
 
         /// <summary>Release: create the highest reached tier (excess mass is lost below the top tier), or scatter the dust below tier 1.</summary>
         void Release()
@@ -1050,7 +1082,7 @@ namespace Incremental
             // The forming body under the cursor becomes this planet (same surface, grows from its drawn size, 14 §4). The
             // first blue giant stays where it formed and starts the ending (15 §4.2); the others leave for the vanishing point.
             Cursor.TakeFormingBody(out float bodySeed, out double bodyPx);
-            bool ending = !EndingActive && StartsEnding(Meta, tier.tier, celestialTable.MaxTier);
+            bool ending = !EndingActive && StartsEnding(Meta, tier.tier, celestialTable.MaxTier, LastTierBodiesMade(), gameParams.endingBodies);
             if (ending)
             {
                 EndingActive = true;

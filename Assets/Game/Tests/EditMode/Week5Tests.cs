@@ -103,6 +103,19 @@ namespace Incremental.Tests
         }
 
         [Test]
+        public void Ending_WaitsForEndingBodiesBlueGiants()
+        {
+            // Balance §7.4: GameParams.endingBodies blue giants in all, this run's included.
+            var m = new MetaState();
+            Assert.IsFalse(GameRoot.StartsEnding(m, 11, 11, 1, 30), "the first of 30");
+            Assert.IsFalse(GameRoot.StartsEnding(m, 11, 11, 29, 30));
+            Assert.IsTrue(GameRoot.StartsEnding(m, 11, 11, 30, 30), "the 30th");
+            Assert.IsTrue(GameRoot.StartsEnding(m, 11, 11, 32, 30), "a bundle that passes it");
+            Assert.IsTrue(GameRoot.StartsEnding(m, 11, 11, 1, 0), "0 reads as 1");
+            Assert.IsFalse(GameRoot.StartsEnding(m, 10, 11, 30, 30), "not the last tier");
+        }
+
+        [Test]
         public void EndingRun_IsAFullRun_AndRecordsTheEnding()
         {
             var m = new MetaState();

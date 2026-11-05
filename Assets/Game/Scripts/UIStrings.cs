@@ -15,6 +15,7 @@ namespace Incremental
         /// <summary>26 §9.2: the HUD's labels; the values stand under them.</summary>
         public const string HudCurrency = "재화";
         public const string HudRun = "런 {0}";
+        public const string HudEndingGoal = "청색 거성 {0}/{1}";
         public const string HudIncome = "이번 런 수입";
         /// <summary>28 §2: the bar at the top of the run screen. {0} = whole seconds left.</summary>
         public const string TimeLeft = "남은 시간 {0}초";
