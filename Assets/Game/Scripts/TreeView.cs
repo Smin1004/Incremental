@@ -773,13 +773,15 @@ namespace Incremental
             topVeil = UIBuilder.CreateShape("TopVeil", canvasRect, ui, UIRole.Veil, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f),
                 Vector2.zero, new Vector2(4000f, st.topBarHeight * 1.6f));
             topVeil.Pad = 0f;
-            topVeil.raycastTarget = true;
+            // The veils are only a fade: nodes seen through them stay clickable (developer play 11/5: a node level with
+            // the next run button could not be pressed). The button and the texts sit on top and take their own clicks.
+            topVeil.raycastTarget = false;
             // The same veil turned upside down fades upward from the bottom edge.
             bottomVeil = UIBuilder.CreateShape("BottomVeil", canvasRect, ui, UIRole.Veil, new Vector2(0.5f, 0f), new Vector2(0.5f, 1f),
                 Vector2.zero, new Vector2(4000f, st.bottomBarHeight * 1.5f));
             bottomVeil.Pad = 0f;
             bottomVeil.rectTransform.localRotation = Quaternion.Euler(0f, 0f, 180f);
-            bottomVeil.raycastTarget = true;
+            bottomVeil.raycastTarget = false;
 
             var left = new Vector2(0f, 1f);
             title = UIBuilder.CreateText("Title", canvasRect, ui.FontBold, theme.sizeTitle, TextAnchor.MiddleLeft, left, left,
