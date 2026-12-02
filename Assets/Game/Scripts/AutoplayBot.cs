@@ -51,7 +51,23 @@ namespace Incremental
                  "16th pass §7.2: ability_crystal, to play like the developer who bought it in ring 2.")]
         public string[] buyFirst = new string[0];
 
+        [Header("Human-like movement (demo video; off for measurements)")]
+        [Tooltip("Steer with acceleration, settle on a target for a moment, and drift a little, instead of gliding at a constant speed.")]
+        public bool humanize = false;
+        public double humanMaxSpeedPx = 900;
+        public double humanAccelPx = 2600;
+        [Tooltip("Speed per pixel of distance when closing in, so the cursor slows down near the target.")]
+        public double humanArriveGain = 4.0;
+        [Tooltip("Shortest time on one target before the densest cell may change it.")]
+        public double humanDwellSec = 0.9;
+        [Tooltip("Size and rate of the slow drift around the target, in screen pixels and cycles per second.")]
+        public double humanWobblePx = 60;
+        public double humanWobbleHz = 0.35;
+
         GameRoot root;
+        Vector2 humanVel, humanTarget;
+        double humanDwell, humanClock;
+        bool humanHasTarget;
         Vector2 cursor;
         bool pressed;
         int[] counts = new int[0];
@@ -82,6 +98,8 @@ namespace Incremental
                 waitingForEnding = false;
                 cursor = new Vector2(Screen.width * 0.5f, Screen.height * 0.5f);
                 pressed = false;
+                humanVel = Vector2.zero;
+                humanHasTarget = false;
                 root.InputProvider = provider;
             }
             else if (root.InputProvider == provider)
@@ -129,17 +147,55 @@ namespace Incremental
                 return;
             }
 
-            float step = (float)moveSpeedPx * Time.fixedDeltaTime;
-            Vector2 target;
-            if (!(chaseCrystals && CrystalTarget(out target))) target = DensestCellScreen();
-            Vector2 d = target - cursor;
-            if (d.magnitude > step) cursor += d.normalized * step; else cursor = target;
+            Vector2 target = Vector2.zero;
+            bool crystalTarget = chaseCrystals && CrystalTarget(out target);
+            if (!crystalTarget) target = DensestCellScreen();
+            if (humanize) MoveHuman(target, crystalTarget, Time.fixedDeltaTime);
+            else
+            {
+                float step = (float)moveSpeedPx * Time.fixedDeltaTime;
+                Vector2 d = target - cursor;
+                if (d.magnitude > step) cursor += d.normalized * step; else cursor = target;
+            }
 
             // Hold; release once the goal tier's threshold is reached. The game already creates the top
             // unlocked tier by itself, so this only matters if that rule changes.
             var goal = root.celestialTable.Get(root.Meta.unlockedMaxTier);
             bool reached = goal != null && root.Run.mass >= root.Threshold(goal);
             pressed = !reached;
+        }
+
+        /// <summary>
+        /// Human-like steering: keep one target for at least humanDwellSec (a crystal always wins), drift slowly around
+        /// it, accelerate toward it with a speed cap and slow down on arrival.
+        /// </summary>
+        void MoveHuman(Vector2 target, bool urgent, float dt)
+        {
+            humanClock += dt;
+            humanDwell += dt;
+            if (!humanHasTarget || urgent || humanDwell >= humanDwellSec)
+            {
+                if (!humanHasTarget || urgent || (target - humanTarget).sqrMagnitude > 1f)
+                {
+                    humanTarget = target;
+                    humanDwell = 0;
+                }
+                humanHasTarget = true;
+            }
+            float w = (float)humanWobblePx, f = (float)humanWobbleHz;
+            Vector2 wobble = new Vector2(Mathf.PerlinNoise((float)(humanClock * f), 3.1f) - 0.5f,
+                                         Mathf.PerlinNoise(7.7f, (float)(humanClock * f)) - 0.5f) * (2f * w);
+            Vector2 aim = humanTarget + wobble;
+            Vector2 d = aim - cursor;
+            float desiredSpeed = Mathf.Min((float)humanMaxSpeedPx, d.magnitude * (float)humanArriveGain);
+            Vector2 desired = d.sqrMagnitude > 1e-4f ? d.normalized * desiredSpeed : Vector2.zero;
+            Vector2 dv = desired - humanVel;
+            float maxDv = (float)humanAccelPx * dt;
+            if (dv.magnitude > maxDv) dv = dv.normalized * maxDv;
+            humanVel += dv;
+            cursor += humanVel * dt;
+            cursor.x = Mathf.Clamp(cursor.x, 0f, Screen.width);
+            cursor.y = Mathf.Clamp(cursor.y, 0f, Screen.height);
         }
 
         CrystalAbility crystal;
