@@ -267,6 +267,12 @@ namespace Incremental
                 float r = Mathf.LerpUnclamped(colA.r, colB.r, t);
                 float g = Mathf.LerpUnclamped(colA.g, colB.g, t);
                 float bl = Mathf.LerpUnclamped(colA.b, colB.b, t);
+                // 18th pass: dimmer behind the title's left column, on the color so it acts after the brightness cap.
+                if (root.DustDimBright < 1f)
+                {
+                    float dimK = GameRoot.DustDimAt(d.pos.x, root.DustDimX0, root.DustDimX1, root.DustDimBright);
+                    r *= dimK; g *= dimK; bl *= dimK;
+                }
                 if (AppendRibbon(i, d.trailFill, headWidth, r, g, bl, bright)) DrawnTrails++;
             }
 

@@ -201,6 +201,19 @@ namespace Incremental
         /// case it trails the cursor at a top speed. Bodies form here too, so the whole hold follows this point.
         /// </summary>
         public Vector2 GravityWorld { get; private set; }
+        /// <summary>
+        /// 18th pass: dust left of world x <see cref="DustDimX0"/> is drawn at <see cref="DustDimBright"/> x its brightness,
+        /// back to full by <see cref="DustDimX1"/> (the title's left column). DustDimBright 1 = off. Set by TitleView.
+        /// </summary>
+        public float DustDimX0, DustDimX1, DustDimBright = 1f;
+
+        /// <summary>The brightness factor of <see cref="DustDimBright"/> at world x (1 when off).</summary>
+        public static float DustDimAt(float x, float x0, float x1, float bright)
+        {
+            if (bright >= 1f || x >= x1) return 1f;
+            if (x <= x0) return bright;
+            return Mathf.Lerp(bright, 1f, Mathf.SmoothStep(0f, 1f, (x - x0) / Mathf.Max(1e-5f, x1 - x0)));
+        }
         /// <summary>Runtime state of the follow debug key (22 §3); unset = the asset and the tree decide.</summary>
         public FollowOverride Follow;
         /// <summary>True while the gravity source trails the cursor instead of sitting on it (22 §3).</summary>
@@ -512,11 +525,11 @@ namespace Incremental
             if (showScreen) ShowSavedScreen();
         }
 
-        /// <summary>The unseen ending sequence, else the result screen of the last run.</summary>
+        /// <summary>The unseen ending sequence, else the result screen of the last run (the last full one if that was left with 타이틀로).</summary>
         void ShowSavedScreen()
         {
             if (EndingView.IsUnseen(Meta)) Ending.Play(Meta.EndingRecord, false);
-            else Result.Show(Meta.LastRun, false);
+            else Result.Show(ResultMath.SavedScreenRun(Meta.runHistory), false);
         }
 
         /// <summary>30 §4 이어하기: the screen the save was left on.</summary>

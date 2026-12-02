@@ -197,6 +197,7 @@ namespace Incremental
                 earlyBright = earlyBright,
                 goldCol = goldCol, goldBright = rp != null ? (float)rp.goldBright : 1f, goldSize = rp != null ? (float)rp.goldSizeMult : 1f,
                 goldPhase = rp != null ? (float)(Time.time * rp.goldTwinkleHz * Mathf.PI * 2.0) : 0f, goldTwinkle = rp != null ? (float)rp.goldTwinkleDepth * root.EffectIntensity : 0f,
+                dimX0 = root.DustDimX0, dimX1 = root.DustDimX1, dimBright = root.DustDimBright,
             };
             unsafe
             {
@@ -258,6 +259,7 @@ namespace Incremental
             public float remnantBright, exciteBright, centerR, centerR2, centerDim, exciteFalloff, cap, earlySize, earlyBright;
             public Color goldCol;
             public float goldBright, goldSize, goldPhase, goldTwinkle;
+            public float dimX0, dimX1, dimBright;
 
             public void Execute(int i)
             {
@@ -310,6 +312,9 @@ namespace Incremental
                 // Brightness 0..2 is stored halved in the 8-bit vertex color; the shader doubles it back.
                 // The alpha channel carries the dust kind's shape id (20 §4), which the shader reads back as 0..255.
                 float k = Mathf.Min(b, cap) * 0.5f;
+                // 18th pass: dimmer behind the title's left column, after the cap (the big kinds sit at the cap).
+                if (dimBright < 1f && c.x < dimX1)
+                    k *= c.x <= dimX0 ? dimBright : Mathf.Lerp(dimBright, 1f, Mathf.SmoothStep(0f, 1f, (c.x - dimX0) / Mathf.Max(1e-5f, dimX1 - dimX0)));
                 float t = d.tint;
                 var c32 = gold
                     ? new Color32(Byte01(goldCol.r * k), Byte01(goldCol.g * k), Byte01(goldCol.b * k), (byte)kindShape[kind])

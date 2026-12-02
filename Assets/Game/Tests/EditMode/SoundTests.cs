@@ -78,5 +78,24 @@ namespace Incremental.Tests
             var r = DataValidator.ValidateSounds(AssetDatabase.LoadAssetAtPath<SoundTable>(TablePath));
             Assert.IsEmpty(r.Errors, string.Join("\n", r.Errors));
         }
+
+        static RunRecord Run(int n, string reason) => new RunRecord { run = n, endReason = reason, income = reason == EndReason.Quit ? 0 : 100 };
+
+        [Test]
+        public void Continue_ShowsTheLastFullRun_WhenTheLastWasLeftWithToTitle()
+        {
+            // 18th pass (30 §9-4): a run left with 타이틀로 is not what the result screen shows on continue.
+            var h = new System.Collections.Generic.List<RunRecord> { Run(1, EndReason.TimeUp), Run(2, EndReason.TimeUp), Run(3, EndReason.Quit) };
+            Assert.AreEqual(2, ResultMath.SavedScreenRun(h).run);
+            h.Add(Run(4, EndReason.Quit));
+            Assert.AreEqual(2, ResultMath.SavedScreenRun(h).run, "two quits in a row");
+            h.Add(Run(5, EndReason.TimeUp));
+            Assert.AreEqual(5, ResultMath.SavedScreenRun(h).run, "a full last run shows as before");
+            h.Add(Run(6, EndReason.Crash));
+            Assert.AreEqual(6, ResultMath.SavedScreenRun(h).run, "only 타이틀로 is skipped");
+            var onlyQuit = new System.Collections.Generic.List<RunRecord> { Run(1, EndReason.Quit) };
+            Assert.AreEqual(1, ResultMath.SavedScreenRun(onlyQuit).run, "no full run: as before");
+            Assert.IsNull(ResultMath.SavedScreenRun(new System.Collections.Generic.List<RunRecord>()));
+        }
     }
 }

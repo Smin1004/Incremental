@@ -590,6 +590,9 @@ MonoBehaviour:
     swirlAccelPx: 25
     swirlShare: 0.9
     enterPullAccelPx: 3000
+    columnDustWidthPx: 1050
+    columnDustSolid: 0.55
+    columnDustBright: 0.25
     panelSize: {x: 620, y: 470}
     menuPanelSize: {x: 440, y: 400}
     confirmSize: {x: 620, y: 260}

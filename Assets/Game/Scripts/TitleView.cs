@@ -202,6 +202,7 @@ namespace Incremental
         void Update()
         {
             var t = T;
+            SetColumnDustDim(t);
             if (Entering)
             {
                 enterAge += Time.unscaledDeltaTime;
@@ -224,6 +225,32 @@ namespace Incremental
             var kb = Keyboard.current;
             if (IsOpen && !Entering && kb != null && kb.yKey.wasPressedThisFrame) CycleLayout();
 #endif
+        }
+
+        bool dimming;
+
+        /// <summary>
+        /// 18th pass (30 §9-4): layout B dims the dust behind the left column (UITheme.title columnDust*), easing off
+        /// while entering. The dust is drawn over this canvas, so the dust renderers do the dimming (GameRoot.DustDim*).
+        /// </summary>
+        void SetColumnDustDim(UITitleStyle t)
+        {
+            bool on = IsOpen && Mathf.Clamp(layout, 0, 2) == 1 && t.columnDustBright < 1f && t.columnDustWidthPx > 0f;
+            if (!on)
+            {
+                if (dimming) root.DustDimBright = 1f;
+                dimming = false;
+                return;
+            }
+            dimming = true;
+            float scale = canvas.scaleFactor;
+            float y = Screen.height * 0.5f;
+            float x1 = root.ToWorld(new Vector2(t.columnDustWidthPx * scale, y)).x;
+            float x0 = root.ToWorld(new Vector2(t.columnDustWidthPx * Mathf.Clamp01(t.columnDustSolid) * scale, y)).x;
+            float k = Entering ? Mathf.Clamp01(enterAge / Mathf.Max(0.01f, t.enterSec)) : 0f;
+            root.DustDimX0 = x0;
+            root.DustDimX1 = x1;
+            root.DustDimBright = Mathf.Lerp(Mathf.Clamp01(t.columnDustBright), 1f, k);
         }
 
         void SetVeil(float a)

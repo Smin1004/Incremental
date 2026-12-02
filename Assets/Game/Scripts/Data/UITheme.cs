@@ -230,6 +230,13 @@ namespace Incremental
         public float swirlAccelPx = 25f;
         public float swirlShare = 0.9f;
         public float enterPullAccelPx = 3000f;
+        [Tooltip("18th pass (30 §9-4): layout B only. The dust behind the left column is drawn dimmer, so the dust (the big " +
+                 "star-shaped kinds of a ring 11 save) does not cross the title and the menu: from the left edge to this many " +
+                 "px it is at columnDustBright x its brightness for columnDustSolid of the width, then back to full over the " +
+                 "rest. The dust is drawn over the title canvas, so it is dimmed in the dust renderers, not covered.")]
+        public float columnDustWidthPx = 1050f;
+        public float columnDustSolid = 0.55f;
+        public float columnDustBright = 0.25f;
 
         [Header("Options and Esc menu (30 §5)")]
         public Vector2 panelSize = new Vector2(620f, 470f);

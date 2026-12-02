@@ -22,6 +22,23 @@ namespace Incremental
             return null;
         }
 
+        /// <summary>
+        /// 18th pass (30 §9-4): the run the result screen shows on continue. The last run, unless it was left with "타이틀로"
+        /// (quit): then the latest full run before it. With no full run at all, the last run as before. Null without runs.
+        /// </summary>
+        public static RunRecord SavedScreenRun(List<RunRecord> history)
+        {
+            if (history == null || history.Count == 0) return null;
+            var last = history[history.Count - 1];
+            if (last == null || last.endReason != EndReason.Quit) return last;
+            for (int i = history.Count - 2; i >= 0; i--)
+            {
+                var h = history[i];
+                if (h != null && Session.IsFullRun(h.endReason)) return h;
+            }
+            return last;
+        }
+
         /// <summary>Change in the count of a tier against the comparison run (0 without one).</summary>
         public static int Delta(RunRecord rec, RunRecord comparison, int tier) =>
             comparison == null ? 0 : rec.TierCount(tier) - comparison.TierCount(tier);
