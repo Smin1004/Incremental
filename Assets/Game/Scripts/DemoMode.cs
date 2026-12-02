@@ -1,0 +1,116 @@
+using TMPro;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.UI;
+
+namespace Incremental
+{
+    /// <summary>
+    /// 31 (19th pass): the booth demo's own pieces. The operator keys (Ctrl+Shift+R 처음으로, Q 종료, O 옵션), which work
+    /// in a release build too; the finish screen after the ending (this play's time, bodies made, best body; a click
+    /// starts over); the small 시연 버전 mark on the title. Exists only while <see cref="Demo.Active"/>.
+    /// </summary>
+    public sealed class DemoMode : MonoBehaviour
+    {
+        GameRoot root;
+        DemoProfile profile;
+        Canvas badgeCanvas, finishCanvas;
+        TMP_Text timeText, lineText;
+        float finishAge = -1f;
+
+        public bool FinishShown => finishCanvas != null && finishCanvas.gameObject.activeSelf;
+
+        public void Init(GameRoot gameRoot, DemoProfile demoProfile)
+        {
+            root = gameRoot;
+            profile = demoProfile;
+            var ui = root.Ui;
+            var th = ui.Theme;
+            var d = ui.Direction;
+
+            badgeCanvas = UIBuilder.CreateCanvas("DemoBadge", transform);
+            badgeCanvas.sortingOrder = 81;
+            var badge = UIBuilder.CreateText("Badge", badgeCanvas.transform, ui.Font, profile.badgeSize, TextAnchor.LowerRight,
+                new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(-28f, 22f), new Vector2(400f, profile.badgeSize * 1.6f));
+            badge.text = UIStrings.DemoBadge;
+            badge.color = th.title.subColor;
+            badgeCanvas.gameObject.SetActive(false);
+
+            finishCanvas = UIBuilder.CreateCanvas("DemoFinish", transform);
+            finishCanvas.sortingOrder = 90;
+            var cr = (RectTransform)finishCanvas.transform;
+            var c = new Vector2(0.5f, 0.5f);
+            var veil = UIBuilder.CreateImage("Veil", cr, profile.finishVeil, Vector2.zero, Vector2.zero, Vector2.zero, Vector2.zero);
+            veil.rectTransform.anchorMin = Vector2.zero;
+            veil.rectTransform.anchorMax = Vector2.one;
+            veil.raycastTarget = true;
+            var label = UIBuilder.CreateText("Label", cr, ui.Font, th.sizeBody, TextAnchor.MiddleCenter, c, c,
+                new Vector2(0f, profile.finishTimeSize * 0.9f), new Vector2(1200f, th.sizeBody * 2f));
+            label.text = UIStrings.DemoFinishTimeLabel;
+            label.color = th.title.subColor;
+            timeText = UIBuilder.CreateText("Time", cr, ui.FontBold, profile.finishTimeSize, TextAnchor.MiddleCenter, c, c,
+                Vector2.zero, new Vector2(1200f, profile.finishTimeSize * 1.4f));
+            timeText.color = th.title.titleColor;
+            lineText = UIBuilder.CreateText("Line", cr, ui.Font, profile.finishLineSize, TextAnchor.MiddleCenter, c, c,
+                new Vector2(0f, -profile.finishTimeSize * 0.9f), new Vector2(1600f, profile.finishLineSize * 2f));
+            lineText.color = d.text;
+            var hint = UIBuilder.CreateText("Hint", cr, ui.Font, th.sizeSmall, TextAnchor.MiddleCenter, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f),
+                new Vector2(0f, 60f), new Vector2(1200f, th.sizeSmall * 2f));
+            hint.text = UIStrings.DemoFinishHint;
+            hint.color = th.title.subColor;
+            finishCanvas.gameObject.SetActive(false);
+        }
+
+        /// <summary>The finish screen: the time this guest took (play clock, the title and menus left out), bodies, best body.</summary>
+        public void ShowFinish()
+        {
+            var m = root.Meta;
+            long bodies = 0;
+            if (m.totalPlanets != null) foreach (var n in m.totalPlanets) bodies += n;
+            int sec = (int)System.Math.Round(m.playClockSec);
+            timeText.text = string.Format(UIStrings.DemoFinishTime, sec / 60, sec % 60);
+            lineText.text = string.Format(UIStrings.DemoFinishLine, Fmt.Num(bodies), UIStrings.TierName(Mathf.Max(1, m.highestTierCreated)));
+            root.Hud.CanvasRect.gameObject.SetActive(false);
+            finishCanvas.gameObject.SetActive(true);
+            finishAge = 0f;
+            Debug.Log($"[Demo] finished in {sec / 60}:{sec % 60:00} of play, {m.runCount} runs, {bodies} bodies, best tier {m.highestTierCreated}");
+        }
+
+        public void HideFinish()
+        {
+            finishCanvas.gameObject.SetActive(false);
+            finishAge = -1f;
+        }
+
+        void Update()
+        {
+            badgeCanvas.gameObject.SetActive(root.Title != null && root.Title.IsOpen);
+
+            var kb = Keyboard.current;
+            if (kb != null && (kb.leftCtrlKey.isPressed || kb.rightCtrlKey.isPressed) && (kb.leftShiftKey.isPressed || kb.rightShiftKey.isPressed))
+            {
+                if (kb.rKey.wasPressedThisFrame) root.DemoRestart();
+                else if (kb.oKey.wasPressedThisFrame) root.Menu.OpenOptionsOnly();
+                else if (kb.qKey.wasPressedThisFrame) Quit();
+            }
+
+            if (finishAge < 0f) return;
+            finishAge += Time.unscaledDeltaTime;
+            // A second's grace, so the click that ended the sequence does not skip the record.
+            if (finishAge < 1f) return;
+            var mouse = Mouse.current;
+            bool press = (mouse != null && mouse.leftButton.wasReleasedThisFrame) || (kb != null && kb.spaceKey.wasPressedThisFrame);
+            if (press) root.DemoRestart();
+        }
+
+        static void Quit()
+        {
+            Debug.Log("[Demo] operator quit");
+#if UNITY_EDITOR
+            UnityEditor.EditorApplication.isPlaying = false;
+#else
+            Application.Quit();
+#endif
+        }
+    }
+}

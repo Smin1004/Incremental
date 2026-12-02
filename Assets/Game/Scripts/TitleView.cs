@@ -84,6 +84,14 @@ namespace Incremental
             root.Hud.CanvasRect.gameObject.SetActive(false);
             canvas.gameObject.SetActive(true);
             buttons[0].gameObject.SetActive(hasSave);
+            // 31 §2: the booth demo has one button, 체험 시작 (a new game in memory; options and quit are operator keys).
+            if (Demo.Active)
+            {
+                buttons[0].gameObject.SetActive(false);
+                buttons[1].SetLabel(UIStrings.DemoStart);
+                buttons[2].gameObject.SetActive(false);
+                buttons[3].gameObject.SetActive(false);
+            }
             // A save without a body yet shows the same as no save.
             bool made = hasSave && root.HighestTierEver > 0;
             var tier = root.celestialTable.Get(made ? root.HighestTierEver : T.noSaveTier) ?? root.celestialTable.Get(1);

@@ -57,6 +57,9 @@ namespace Incremental
             return b;
         }
 
+        /// <summary>Changes the label (31: the title's 새 게임 reads 체험 시작 in the booth demo).</summary>
+        public void SetLabel(string text) => label.text = text;
+
         void OnDestroy()
         {
             if (root != null && root.Ui != null) root.Ui.Changed -= ApplyStyle;

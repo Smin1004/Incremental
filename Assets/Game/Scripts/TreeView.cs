@@ -54,6 +54,9 @@ namespace Incremental
         RectTransform area, content, ringsLayer, edgesLayer, flashLayer, nodesLayer, tooltip;
         UIShape topVeil, bottomVeil, tooltipShape;
         TMP_Text title, currencyLabel, currencyValue, hint, tooltipTitle, tooltipBody;
+        // 31 §4: the booth demo's 다음 단계 label over the next gate.
+        TMP_Text nextStep;
+        readonly List<NodeDef> recommendScratch = new List<NodeDef>();
         string currencyShown;
         readonly List<TreeNodeWidget> widgets = new List<TreeNodeWidget>();
         readonly Dictionary<string, TreeNodeWidget> byId = new Dictionary<string, TreeNodeWidget>();
@@ -252,6 +255,22 @@ namespace Incremental
         /// <summary>26 §5.4: fades into the next run. Asked again during the fade, the run starts at once (R7).</summary>
         void StartNextRun() => root.Transition.Play(() => root.RequestStartRun());
 
+        /// <summary>31 §4 추천 구매: buys <see cref="Shop.RecommendedNext"/> until it gives nothing. Returns the levels bought.</summary>
+        public int RecommendedBuy()
+        {
+            bool unlocks = root.demoProfile == null || root.demoProfile.recommendBuysUnlocks;
+            int levels = 0;
+            for (int guard = 0; guard < 10000; guard++)
+            {
+                var n = Shop.RecommendedNext(t, root.Meta, recommendScratch, unlocks);
+                if (n == null || !root.TryBuy(n.id)) break;
+                levels++;
+            }
+            Debug.Log("[Demo] 추천 구매: " + levels + " levels, " + Fmt.Num(root.Meta.currency) + " left");
+            Refresh();
+            return levels;
+        }
+
         // ---------------- node visuals ----------------
 
         void Refresh()
@@ -265,6 +284,7 @@ namespace Incremental
             center.core.color = st.owned;
             center.glow.color = st.centerGlow;
             center.label.text = string.Empty;
+            bool gateLabelled = false;
 
             foreach (var w in widgets)
             {
@@ -313,6 +333,14 @@ namespace Incremental
                     ? new Color(st.affordableHalo.r, st.affordableHalo.g, st.affordableHalo.b, Mathf.Clamp01(st.affordableHalo.a + st.pulseGlow * breath))
                     : new Color(tint.r, tint.g, tint.b, Mathf.Clamp01(glowA + st.pulseGlow * breath));
                 float s = 1f + st.pulseScale * breath;
+                // 31 §4: the booth demo's next gate, once it can be bought, breathes big and carries 다음 단계.
+                if (nextStep != null && n.IsGate && affordable)
+                {
+                    s = 1f + st.pulseScale * root.demoProfile.gatePulseMult * Mathf.Max(breath, 0.35f);
+                    nextStep.rectTransform.anchoredPosition = w.rt.anchoredPosition + new Vector2(0f, w.rt.sizeDelta.y * s * 0.5f + root.demoProfile.gateLabelGapPx);
+                    nextStep.transform.SetAsLastSibling();
+                    gateLabelled = true;
+                }
                 w.core.transform.localScale = new Vector3(s, s, 1f);
 
                 // 29 §6: "Lv x/y" under the node, and the price of the next level under that.
@@ -320,6 +348,8 @@ namespace Incremental
                 w.label.text = maxed ? levelText : levelText + "\n" + Fmt.Num(cost, Rounding.Up);
                 w.label.color = state == NodeState.Locked ? st.labelDim : (maxed || affordable ? st.labelOk : st.labelShort);
             }
+
+            if (nextStep != null && nextStep.gameObject.activeSelf != gateLabelled) nextStep.gameObject.SetActive(gateLabelled);
 
             foreach (var e in edges)
             {
@@ -805,6 +835,19 @@ namespace Incremental
             hint.text = UIStrings.TreeHint;
             UIButton.Create(root, "NextRun", canvasRect, UIStrings.NextRunLabel, UIStrings.KeySpace, new Vector2(1f, 0f), new Vector2(1f, 0f),
                 new Vector2(-pad, (st.bottomBarHeight - st.nextRunButtonSize.y) * 0.5f), st.nextRunButtonSize, StartNextRun);
+            // 31 §4: the booth demo's 추천 구매, bottom center, and the 다음 단계 label the next gate carries.
+            if (Demo.Active && root.demoProfile != null)
+            {
+                var dp = root.demoProfile;
+                var bc = new Vector2(0.5f, 0f);
+                UIButton.Create(root, "RecommendBuy", canvasRect, UIStrings.DemoRecommendBuy, null, bc, bc,
+                    new Vector2(0f, (st.bottomBarHeight - dp.recommendButtonSize.y) * 0.5f), dp.recommendButtonSize, () => RecommendedBuy());
+                nextStep = UIBuilder.CreateText("NextStep", nodesLayer, ui.FontBold, theme.sizeBody, TextAnchor.MiddleCenter,
+                    new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0f), Vector2.zero, new Vector2(300f, theme.sizeBody * 1.6f));
+                nextStep.text = UIStrings.DemoNextStep;
+                nextStep.color = dp.gateLabelColor;
+                nextStep.gameObject.SetActive(false);
+            }
         }
 
         void BuildTooltip(RectTransform canvasRect, UIStyle ui)

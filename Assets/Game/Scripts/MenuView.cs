@@ -211,8 +211,13 @@ namespace Incremental
                 new Vector2(0f, -22f), new Vector2(t.menuPanelSize.x, th.sizeTitle * 1.5f));
             head.text = UIStrings.MenuPaused;
             head.color = ui.Direction.text;
-            string[] labels = { UIStrings.MenuResume, UIStrings.MenuOptions, UIStrings.MenuToTitle, UIStrings.MenuQuit };
-            Action[] actions = { Close, OpenOptions, ToTitle, Quit };
+            // 31 §5: the booth demo has 계속 / 처음으로 only (options and quit are the operator's keys).
+            string[] labels = Demo.Active
+                ? new[] { UIStrings.MenuResume, UIStrings.MenuRestart }
+                : new[] { UIStrings.MenuResume, UIStrings.MenuOptions, UIStrings.MenuToTitle, UIStrings.MenuQuit };
+            Action[] actions = Demo.Active
+                ? new Action[] { Close, () => root.DemoRestart() }
+                : new Action[] { Close, OpenOptions, ToTitle, Quit };
             float y = -22f - th.sizeTitle * 1.5f - 12f;
             for (int i = 0; i < labels.Length; i++)
             {
@@ -261,6 +266,19 @@ namespace Incremental
         {
             menu.SetActive(false);
             options.Open();
+        }
+
+        /// <summary>31 §5 Ctrl+Shift+O: the volumes on their own (closing them closes the menu too).</summary>
+        public void OpenOptionsOnly()
+        {
+            if (options.IsOpen) return;
+            canvas.gameObject.SetActive(true);
+            OpenOptions();
+            options.Closed = () =>
+            {
+                options.Closed = () => menu.SetActive(true);
+                canvas.gameObject.SetActive(false);
+            };
         }
 
         void ToTitle()

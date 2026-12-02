@@ -52,6 +52,7 @@ MonoBehaviour:
   abilityTable: {fileID: 11400000, guid: 8ea10e3789f89354c8b1b8539eeaf22d, type: 2}
   uiTheme: {fileID: 11400000, guid: 4efa60e5830632f4792069270ab31eca, type: 2}
   soundTable: {fileID: 11400000, guid: 59161138b5c318945a7ed371dc6b974e, type: 2}
+  demoProfile: {fileID: 11400000, guid: 56dfe50341f9ecf4d9904d8d5a77a0ad, type: 2}
   unlitMaterial: {fileID: 2100000, guid: 319a5615ae4d94947aa6fdaa04d30eb2, type: 2}
   planetMaterial: {fileID: 2100000, guid: c44782bd835645a449856ae3cd7c07ce, type: 2}
   dustMaterial: {fileID: 2100000, guid: 340bd9276808c8a4fb84faca9d650b50, type: 2}

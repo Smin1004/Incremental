@@ -84,6 +84,16 @@ namespace Incremental
         public const string MenuOptions = "옵션";
         public const string MenuQuit = "종료";
         public const string MenuResume = "계속";
+        /// <summary>31 (19th pass): the booth demo.</summary>
+        public const string MenuRestart = "처음으로";
+        public const string DemoStart = "체험 시작";
+        public const string DemoBadge = "시연 버전";
+        public const string DemoFinishTimeLabel = "걸린 시간";
+        public const string DemoFinishTime = "{0}:{1:00}";
+        public const string DemoFinishLine = "만든 천체 {0}개 · 최고 천체 {1}";
+        public const string DemoFinishHint = "클릭하면 처음으로";
+        public const string DemoRecommendBuy = "추천 구매";
+        public const string DemoNextStep = "다음 단계";
         public const string MenuToTitle = "타이틀로";
         public const string MenuBack = "닫기";
         public const string MenuPaused = "일시정지";

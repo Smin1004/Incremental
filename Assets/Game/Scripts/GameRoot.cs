@@ -67,6 +67,8 @@ namespace Incremental
         public UITheme uiTheme;
         [Tooltip("30: every sound, synthesized at start. Without it the game is silent.")]
         public SoundTable soundTable;
+        [Tooltip("31 (19th pass): the booth demo's values. Used only with -demo or in a DEMO_BUILD build.")]
+        public DemoProfile demoProfile;
 
         [Header("Render")]
         public Material unlitMaterial;
@@ -123,6 +125,8 @@ namespace Incremental
         public TitleView Title { get; private set; }
         /// <summary>30 §5: the Esc menu.</summary>
         public MenuView Menu { get; private set; }
+        /// <summary>31: the booth demo's screens and keys. Null unless <see cref="Demo.Active"/>.</summary>
+        public DemoMode DemoView { get; private set; }
         public PerfBench Perf { get; private set; }
         /// <summary>26 §4: fonts, shape materials and the visual direction the UI is drawn in.</summary>
         public UIStyle Ui { get; private set; }
@@ -205,7 +209,7 @@ namespace Incremental
         /// 18th pass: dust left of world x <see cref="DustDimX0"/> is drawn at <see cref="DustDimBright"/> x its brightness,
         /// back to full by <see cref="DustDimX1"/> (the title's left column). DustDimBright 1 = off. Set by TitleView.
         /// </summary>
-        public float DustDimX0, DustDimX1, DustDimBright = 1f;
+        [NonSerialized] public float DustDimX0, DustDimX1, DustDimBright = 1f;
 
         /// <summary>The brightness factor of <see cref="DustDimBright"/> at world x (1 when off).</summary>
         public static float DustDimAt(float x, float x0, float x1, float bright)
@@ -300,9 +304,22 @@ namespace Incremental
             // loop stalls as soon as another window is in front, which breaks unattended bot runs.
             Application.runInBackground = true;
             DataDir = Application.persistentDataPath;
-            Store = new SaveStore(DataDir) { TreeV1 = nodeTableV1, TreeV5 = nodeTableV5 };
+            // 31 §3: the booth demo plays on copies of the data with its own pace, in its own folder, and never touches
+            // the save. Off (no -demo), nothing here changes.
+            Demo.Active = demoProfile != null && Demo.WantedOnCommandLine;
+            if (Demo.Active)
+            {
+                gameParams = Instantiate(gameParams);
+                nodeTable = Instantiate(nodeTable);
+                demoProfile.Apply(gameParams, nodeTable);
+                DataDir = System.IO.Path.Combine(DataDir, demoProfile.dataSubdir);
+                System.IO.Directory.CreateDirectory(DataDir);
+                UnityEngine.Debug.Log("[Demo] booth demo: ring cost x" + string.Join("/", Array.ConvertAll(nodeTable.ringCostMult, x => x.ToString("0.##"))) +
+                                      $", run {gameParams.runTimeSec:0} s, ending at {gameParams.endingBodies} blue giant, no save, logs in {DataDir}");
+            }
+            Store = new SaveStore(DataDir) { TreeV1 = nodeTableV1, TreeV5 = nodeTableV5, Disabled = Demo.Active };
             Rules = new Rules(gameParams);
-            Settings = Store.LoadSettings();
+            Settings = Demo.Active ? demoProfile.MakeSettings() : Store.LoadSettings();
             Fmt.Mode = Settings.notation;
             hasFocus = Application.isFocused;
             EffectIntensity = Mathf.Clamp01((float)gameParams.effectIntensity);
@@ -454,6 +471,14 @@ namespace Incremental
             menuGo.transform.SetParent(transform, false);
             Menu = menuGo.AddComponent<MenuView>();
             Menu.Init(this);
+
+            if (Demo.Active)
+            {
+                var demoGo = new GameObject("DemoMode");
+                demoGo.transform.SetParent(transform, false);
+                DemoView = demoGo.AddComponent<DemoMode>();
+                DemoView.Init(this, demoProfile);
+            }
 
             var botGo = new GameObject("AutoplayBot");
             botGo.transform.SetParent(transform, false);
@@ -1197,6 +1222,41 @@ namespace Incremental
             }
         }
 
+        /// <summary>
+        /// 31 §5 처음으로 (the booth demo): whatever is on, the next guest starts from the title with a new game in memory.
+        /// The run in flight is dropped unrecorded; nothing is saved.
+        /// </summary>
+        public void DemoRestart()
+        {
+            Menu.Close();
+            if (Bot != null) Bot.SetEnabled(false);
+            Phase = GamePhase.Result;
+            Run = null;
+            EndingActive = false;
+            Ending.Stop();
+            Planets.Clear();
+            Tree.Hide();
+            Result.Hide();
+            if (Solar != null) Solar.Hide();
+            if (DemoView != null) DemoView.HideFinish();
+            Meta = new MetaState();
+            WorldScale = worldScaleFrom = worldScaleTo = Stats.WorldScale(gameParams, Meta.unlockedMaxTier);
+            worldScaleAge = double.MaxValue;
+            ShowIdleField();
+            Title.Show(false);
+            UnityEngine.Debug.Log("[Demo] back to the start");
+        }
+
+        /// <summary>31 §2-7: the ending sequence is over; the demo's finish screen (this play's record) instead of the tree.</summary>
+        public void DemoFinish()
+        {
+            if (Bot != null) Bot.SetEnabled(false);
+            Ending.Stop();
+            Planets.Clear();
+            ShowIdleField();
+            DemoView.ShowFinish();
+        }
+
         /// <summary>Shift+F9: delete the save (settings stay) and start again from run 1. The current run is dropped unrecorded.</summary>
         public void ResetProgress()
         {
@@ -1221,6 +1281,8 @@ namespace Incremental
         /// <summary>Copies the current save.json to snapshots/ring_k.json (the bot calls it right after buying the gate of ring k).</summary>
         public void WriteRingSnapshot(int ring)
         {
+            // 31 §3: the demo has no save.json to copy.
+            if (Demo.Active) return;
             try
             {
                 string path = SnapshotPath(DataDir, ring);

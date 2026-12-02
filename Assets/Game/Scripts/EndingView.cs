@@ -204,6 +204,11 @@ namespace Incremental
         void ReachEnd()
         {
             if (atEnd) return;
+            if (Demo.Active && !replay && root.DemoView != null)
+            {
+                root.DemoFinish();
+                return;
+            }
             atEnd = true;
             foreach (var t in credits) t.gameObject.SetActive(false);
             continueText.gameObject.SetActive(true);
@@ -241,7 +246,8 @@ namespace Incremental
             float dt = Time.unscaledDeltaTime;
             if (!atEnd) age += dt;
             Step(dt);
-            if (!atEnd && age >= CreditsEndSec) ReachEnd();
+            // 31 §2-7: the booth demo has no credits (their lines are placeholders); its finish screen follows the remnant.
+            if (!atEnd && age >= (Demo.Active ? (float)p.supernovaRemnantEndSec : CreditsEndSec)) ReachEnd();
         }
 
         void Step(float dt)

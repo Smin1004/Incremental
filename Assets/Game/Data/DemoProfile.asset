@@ -1,0 +1,44 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 866069b6a9faf85428bbcda5a6fe8b0c, type: 3}
+  m_Name: DemoProfile
+  m_EditorClassIdentifier: 
+  ringCostMult:
+  - 1
+  - 0.5
+  - 0.45
+  - 0.08
+  - 0.05
+  - 0.15
+  - 0.008
+  - 0.8
+  - 2.5
+  - 10
+  - 12
+  - 1
+  statCostMult: 0.1
+  runTimeSec: 25
+  runTimeNodeMult: 0.25
+  endingBodies: 1
+  masterVolume: 1
+  sfxVolume: 1
+  bgmVolume: 0.8
+  dataSubdir: demo
+  recommendBuysUnlocks: 1
+  gatePulseMult: 3
+  gateLabelGapPx: 26
+  gateLabelColor: {r: 1, g: 0.92, b: 0.6, a: 1}
+  recommendButtonSize: {x: 360, y: 64}
+  finishTimeSize: 120
+  finishLineSize: 34
+  finishVeil: {r: 0, g: 0, b: 0.02, a: 0.85}
+  badgeSize: 22

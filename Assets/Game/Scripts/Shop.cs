@@ -85,6 +85,25 @@ namespace Incremental
         // ---------------- gates ----------------
 
         /// <summary>The gate of the tier right above the unlocked maximum, or null when every tier is unlocked.</summary>
+        /// <summary>
+        /// 31 §4 추천 구매 (the booth demo): the cheapest purchasable stat node (and, with <paramref name="unlocks"/>, ability
+        /// and dust kind unlocks and evolutions) that the money pays for, keeping back the next gate's price once that is
+        /// affordable (the guest presses the glowing gate). Gates and rule nodes are never picked. Null: nothing to buy.
+        /// </summary>
+        public static NodeDef RecommendedNext(NodeTable t, MetaState m, List<NodeDef> scratch, bool unlocks)
+        {
+            var gate = NextGate(t, m);
+            double keep = gate != null && IsPurchasable(t, m, gate) && m.currency >= Cost(t, m, gate) ? Cost(t, m, gate) : 0;
+            PurchasableStatNodes(t, m, scratch);
+            foreach (var n in scratch)
+            {
+                bool ok = n.kind == NodeKind.Stat || (unlocks && (n.IsAbilityUnlock || n.IsDustUnlock || n.IsAbilityEvolve));
+                if (!ok) continue;
+                return m.currency - keep >= Cost(t, m, n) ? n : null;
+            }
+            return null;
+        }
+
         public static NodeDef NextGate(NodeTable t, MetaState m)
         {
             var g = t.Gate(m.unlockedMaxTier + 1);

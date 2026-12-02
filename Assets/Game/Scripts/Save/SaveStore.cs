@@ -46,12 +46,19 @@ namespace Incremental
         /// <summary>29 §10.1: the 13th pass tree, which prices the refund of the v5 → v6 migration. Null = no refund.</summary>
         public NodeTable TreeV5 { get; set; }
 
-        public bool HasSave => File.Exists(SavePath) || File.Exists(BakPath);
+        /// <summary>
+        /// 31 §3 (the booth demo): nothing is read or written. Load finds no save, Write, DeleteSave and WriteSettings
+        /// do nothing, LoadSettings gives the defaults.
+        /// </summary>
+        public bool Disabled { get; set; }
+
+        public bool HasSave => !Disabled && (File.Exists(SavePath) || File.Exists(BakPath));
 
         // ---------------- save.json ----------------
 
         public void Write(SaveData data)
         {
+            if (Disabled) return;
             Directory.CreateDirectory(Dir);
             // Compact JSON: with ~70 runs of history pretty printing is 4x the size (130 KB) and the pending save runs every 5 s.
             File.WriteAllText(TmpPath, JsonUtility.ToJson(data, false), Utf8);
@@ -66,6 +73,11 @@ namespace Incremental
         /// <summary>Loads and migrates the save. Returns null for <see cref="LoadStatus.NoSave"/> and <see cref="LoadStatus.Corrupt"/>.</summary>
         public SaveData Load(out LoadStatus status)
         {
+            if (Disabled)
+            {
+                status = LoadStatus.NoSave;
+                return null;
+            }
             bool hasMain = File.Exists(SavePath);
             bool hasBak = File.Exists(BakPath);
             if (!hasMain && !hasBak)
@@ -128,6 +140,7 @@ namespace Incremental
         /// <summary>Deletes save.json, save.bak and save.tmp. Settings and quarantined files are kept.</summary>
         public void DeleteSave()
         {
+            if (Disabled) return;
             foreach (var p in new[] { SavePath, BakPath, TmpPath })
                 if (File.Exists(p)) File.Delete(p);
         }
@@ -198,6 +211,7 @@ namespace Incremental
 
         public Settings LoadSettings()
         {
+            if (Disabled) return new Settings();
             try
             {
                 if (!File.Exists(SettingsPath)) return new Settings();
@@ -213,6 +227,7 @@ namespace Incremental
 
         public void WriteSettings(Settings settings)
         {
+            if (Disabled) return;
             Directory.CreateDirectory(Dir);
             string tmp = SettingsPath + ".tmp";
             File.WriteAllText(tmp, JsonUtility.ToJson(settings, true), Utf8);
