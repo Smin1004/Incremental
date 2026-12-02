@@ -107,3 +107,13 @@ InitTestScene*.unity*
 
 # Screenshots taken through Unity MCP during development
 /[Cc]aptures/
+
+# 외부 제출 원고·소개서의 결과물 (스크립트로 다시 만든다, 저장소 밖에 둔다)
+/Docs/Capstone/*.hwp
+/Docs/Capstone/*.pdf
+/Docs/Capstone/*.png
+/Docs/GGC/*.hwp
+/Docs/GGC/*.pdf
+/Docs/GGC/*.png
+# 요약 발표 덱 (무겁다)
+/Docs/Summary_*.pptx
