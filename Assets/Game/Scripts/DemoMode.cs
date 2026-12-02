@@ -14,8 +14,9 @@ namespace Incremental
     {
         GameRoot root;
         DemoProfile profile;
-        Canvas badgeCanvas, finishCanvas;
-        TMP_Text timeText, lineText;
+        Canvas badgeCanvas, finishCanvas, guideCanvas;
+        TMP_Text timeText, lineText, guideText;
+        bool guideHeld, guideDone;
         float finishAge = -1f;
 
         public bool FinishShown => finishCanvas != null && finishCanvas.gameObject.activeSelf;
@@ -35,6 +36,14 @@ namespace Incremental
             badge.text = UIStrings.DemoBadge;
             badge.color = th.title.subColor;
             badgeCanvas.gameObject.SetActive(false);
+
+            guideCanvas = UIBuilder.CreateCanvas("DemoGuide", transform);
+            guideCanvas.sortingOrder = 40;
+            guideText = UIBuilder.CreateText("Guide", guideCanvas.transform, ui.FontBold, profile.guideSize, TextAnchor.MiddleCenter,
+                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, profile.guideOffsetPx), new Vector2(1600f, profile.guideSize * 1.6f));
+            guideText.color = profile.guideColor;
+            guideText.raycastTarget = false;
+            guideCanvas.gameObject.SetActive(false);
 
             finishCanvas = UIBuilder.CreateCanvas("DemoFinish", transform);
             finishCanvas.sortingOrder = 90;
@@ -80,11 +89,39 @@ namespace Incremental
         {
             finishCanvas.gameObject.SetActive(false);
             finishAge = -1f;
+            // 처음으로: the next guest gets the first-run guide again.
+            guideHeld = false;
+            guideDone = false;
+        }
+
+        /// <summary>
+        /// 31 §2-2: "마우스를 누르고 있으세요" on the first run until the guest holds, then "먼지가 모이면 천체가 됩니다"
+        /// until the first body; then gone for this play.
+        /// </summary>
+        void TickGuide()
+        {
+            bool show = false;
+            var run = root.Run;
+            if (!guideDone && root.Phase == GamePhase.Run && run != null && !root.EndingActive && !root.Paused)
+            {
+                int made = 0;
+                if (run.planetCounts != null) foreach (var n in run.planetCounts) made += n;
+                if (root.Meta.totalPlanets != null) foreach (var n in root.Meta.totalPlanets) made += n;
+                if (made > 0) guideDone = true;
+                else
+                {
+                    if (run.holding) guideHeld = true;
+                    guideText.text = guideHeld ? UIStrings.DemoGuideGather : UIStrings.DemoGuideHold;
+                    show = true;
+                }
+            }
+            if (guideCanvas.gameObject.activeSelf != show) guideCanvas.gameObject.SetActive(show);
         }
 
         void Update()
         {
             badgeCanvas.gameObject.SetActive(root.Title != null && root.Title.IsOpen);
+            TickGuide();
 
             var kb = Keyboard.current;
             if (kb != null && (kb.leftCtrlKey.isPressed || kb.rightCtrlKey.isPressed) && (kb.leftShiftKey.isPressed || kb.rightShiftKey.isPressed))

@@ -41,4 +41,7 @@ MonoBehaviour:
   finishTimeSize: 120
   finishLineSize: 34
   finishVeil: {r: 0, g: 0, b: 0.02, a: 0.85}
+  guideSize: 64
+  guideColor: {r: 0.95, g: 0.97, b: 1, a: 0.9}
+  guideOffsetPx: 220
   badgeSize: 22

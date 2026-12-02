@@ -53,6 +53,11 @@ namespace Incremental
         public float finishTimeSize = 120f;
         public float finishLineSize = 34f;
         public Color finishVeil = new Color(0f, 0f, 0.02f, 0.85f);
+        [Tooltip("31 §2-2: the first-run guide, big in the middle of the screen until the first body: its size, color and " +
+                 "how far above the center it sits.")]
+        public float guideSize = 64f;
+        public Color guideColor = new Color(0.95f, 0.97f, 1f, 0.9f);
+        public float guideOffsetPx = 220f;
         [Tooltip("The small 시연 버전 mark in a title corner.")]
         public float badgeSize = 22f;
 

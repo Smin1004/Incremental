@@ -94,6 +94,8 @@ namespace Incremental
         public const string DemoFinishHint = "클릭하면 처음으로";
         public const string DemoRecommendBuy = "추천 구매";
         public const string DemoNextStep = "다음 단계";
+        public const string DemoGuideHold = "마우스를 누르고 있으세요";
+        public const string DemoGuideGather = "먼지가 모이면 천체가 됩니다";
         public const string MenuToTitle = "타이틀로";
         public const string MenuBack = "닫기";
         public const string MenuPaused = "일시정지";
