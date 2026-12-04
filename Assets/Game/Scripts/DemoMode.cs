@@ -17,6 +17,10 @@ namespace Incremental
         Canvas badgeCanvas, finishCanvas, guideCanvas;
         TMP_Text timeText, lineText, guideText;
         bool guideHeld, guideDone;
+        readonly System.Collections.Generic.List<NodeDef> scratch = new System.Collections.Generic.List<NodeDef>();
+
+        /// <summary>A black hole has fired in this guest's play (the last gate waits for it).</summary>
+        public bool BlackHoleSeen { get; private set; }
         float finishAge = -1f;
 
         public bool FinishShown => finishCanvas != null && finishCanvas.gameObject.activeSelf;
@@ -89,9 +93,66 @@ namespace Incremental
         {
             finishCanvas.gameObject.SetActive(false);
             finishAge = -1f;
-            // 처음으로: the next guest gets the first-run guide again.
+            ResetPlay();
+        }
+
+        /// <summary>A new play: the next guest gets the first-run guide again, and has seen no black hole.</summary>
+        public void ResetPlay()
+        {
             guideHeld = false;
             guideDone = false;
+            BlackHoleSeen = false;
+        }
+
+        public void OnAbilityTriggered(Ability a)
+        {
+            if (a.Def.id == "blackhole") BlackHoleSeen = true;
+            Debug.Log($"[Demo] {a.Def.id} fired in run {root.Meta.runCount} at {root.Run.elapsed:F1} s (number {a.FiredThisRun})");
+        }
+
+        /// <summary>20th pass B: the gate of the last ring before a black hole was seen.</summary>
+        public bool GateBlocked(NodeDef n) =>
+            n != null && n.IsGate && n.tier == root.celestialTable.MaxTier && profile.lastGateNeedsBlackHole && !BlackHoleSeen;
+
+        /// <summary>What 추천 구매 buys next, or null.</summary>
+        public NodeDef NextPick()
+        {
+            bool blocked = GateBlocked(Shop.NextGate(root.nodeTable, root.Meta));
+            return Shop.RecommendedNext(root.nodeTable, root.Meta, scratch, profile.recommendBuysUnlocks, blocked);
+        }
+
+        /// <summary>The next gate when it can be bought now, or null.</summary>
+        public NodeDef GateToBuy()
+        {
+            var g = Shop.NextGate(root.nodeTable, root.Meta);
+            return g != null && !GateBlocked(g) && Shop.CanBuy(root.nodeTable, root.Meta, g.id) ? g : null;
+        }
+
+        /// <summary>추천 구매: <see cref="NextPick"/> until there is none. Returns the levels bought.</summary>
+        public int RecommendedBuy()
+        {
+            int levels = 0;
+            for (int guard = 0; guard < 10000; guard++)
+            {
+                var n = NextPick();
+                if (n == null || !root.TryBuy(n.id)) break;
+                levels++;
+            }
+            return levels;
+        }
+
+        /// <summary>The bot between demo runs: what a guest gets by pressing the button until nothing is left, gates included.</summary>
+        public int BuyAll()
+        {
+            int bought = 0;
+            for (int guard = 0; guard < 50; guard++)
+            {
+                bought += RecommendedBuy();
+                var g = GateToBuy();
+                if (g == null || !root.TryBuy(g.id)) break;
+                bought++;
+            }
+            return bought;
         }
 
         /// <summary>

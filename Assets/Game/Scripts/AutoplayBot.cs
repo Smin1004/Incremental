@@ -291,6 +291,8 @@ namespace Incremental
         /// <summary>Buys <see cref="ChooseNext"/> until it returns nothing. Returns the number of levels bought.</summary>
         int BuyCheapestUntilBroke()
         {
+            // 20th pass: in the booth demo the bot buys as a guest does, with 추천 구매 and the gates.
+            if (root.DemoView != null) return root.DemoView.BuyAll();
             int bought = 0;
             if (buyFirst != null)
                 foreach (var id in buyFirst)

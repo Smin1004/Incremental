@@ -84,26 +84,41 @@ namespace Incremental
 
         // ---------------- gates ----------------
 
-        /// <summary>The gate of the tier right above the unlocked maximum, or null when every tier is unlocked.</summary>
         /// <summary>
-        /// 31 §4 추천 구매 (the booth demo): the cheapest purchasable stat node (and, with <paramref name="unlocks"/>, ability
-        /// and dust kind unlocks and evolutions) that the money pays for, keeping back the next gate's price once that is
-        /// affordable (the guest presses the glowing gate). Gates and rule nodes are never picked. Null: nothing to buy.
+        /// 31 §4 추천 구매 (the booth demo), in the order of the 20th pass: ability unlocks, then ability levels and
+        /// evolutions, then the rest from the inner rings outward, cheapest first in a ring. An ability that costs too much
+        /// is passed over; in the rest the innermost ring with something left comes first, and nothing further out is
+        /// bought before it. The next gate's price is kept back once it is affordable, and with it the price of the ability
+        /// it opens when the money covers both, unless the gate is <paramref name="gateBlocked"/>. Gates and rule nodes are never picked. Null: nothing to buy.
         /// </summary>
-        public static NodeDef RecommendedNext(NodeTable t, MetaState m, List<NodeDef> scratch, bool unlocks)
+        public static NodeDef RecommendedNext(NodeTable t, MetaState m, List<NodeDef> scratch, bool unlocks, bool gateBlocked = false)
         {
             var gate = NextGate(t, m);
-            double keep = gate != null && IsPurchasable(t, m, gate) && m.currency >= Cost(t, m, gate) ? Cost(t, m, gate) : 0;
+            double keep = !gateBlocked && gate != null && IsPurchasable(t, m, gate) && m.currency >= Cost(t, m, gate) ? Cost(t, m, gate) : 0;
+            if (keep > 0 && unlocks)
+                foreach (var n in t.nodes)
+                    if (n != null && n.enabled && n.IsAbilityUnlock && n.minTier == gate.tier && m.GetLevel(n.id) == 0 && PrereqsMet(t, m, n))
+                    {
+                        double both = keep + Cost(t, m, n);
+                        if (m.currency >= both) keep = both;
+                    }
+            double budget = m.currency - keep;
             PurchasableStatNodes(t, m, scratch);
+            NodeDef unlock = null, upgrade = null, rest = null;
             foreach (var n in scratch)
             {
-                bool ok = n.kind == NodeKind.Stat || (unlocks && (n.IsAbilityUnlock || n.IsDustUnlock || n.IsAbilityEvolve));
-                if (!ok) continue;
-                return m.currency - keep >= Cost(t, m, n) ? n : null;
+                if (n.IsRule || (!unlocks && n.kind != NodeKind.Stat)) continue;
+                // scratch is cheapest first, so the first of each kind is its cheapest.
+                if (n.IsAbilityUnlock) { if (unlock == null) unlock = n; }
+                else if (n.IsAbilityEvolve || StatIds.NeedsAbility(n.statId)) { if (upgrade == null) upgrade = n; }
+                else if (rest == null || n.minTier < rest.minTier) rest = n;
             }
-            return null;
+            if (unlock != null && budget >= Cost(t, m, unlock)) return unlock;
+            if (upgrade != null && budget >= Cost(t, m, upgrade)) return upgrade;
+            return rest != null && budget >= Cost(t, m, rest) ? rest : null;
         }
 
+        /// <summary>The gate of the tier right above the unlocked maximum, or null when every tier is unlocked.</summary>
         public static NodeDef NextGate(NodeTable t, MetaState m)
         {
             var g = t.Gate(m.unlockedMaxTier + 1);

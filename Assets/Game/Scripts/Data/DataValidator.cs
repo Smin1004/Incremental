@@ -497,6 +497,7 @@ namespace Incremental
             if (p.bgStarLayerA.y < 0 || p.bgStarLayerA.y > 1 || p.bgStarLayerB.y < 0 || p.bgStarLayerB.y > 1)
                 r.Errors.Add("GameParams: background star density must be within 0..1.");
             if (!(p.ignitionFirstSec > 0) || !(p.ignitionRepeatSec > 0)) r.Errors.Add("GameParams: ignition durations must be > 0.");
+            if (p.ignitionRepeatRingStrength < 0) r.Errors.Add("GameParams: ignitionRepeatRingStrength must be >= 0.");
             if (p.ignitionFlashAlpha < 0 || p.ignitionFlashAlpha > 1 || p.ignitionRepeatFlashAlpha < 0 || p.ignitionRepeatFlashAlpha > 1)
                 r.Errors.Add("GameParams: ignition flash alphas must be within 0..1.");
             if (!(p.ignitionFlashRiseSec > 0) || !(p.ignitionFlashRiseSec < p.ignitionRepeatSec))

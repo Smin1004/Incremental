@@ -58,7 +58,13 @@ namespace Incremental
         }
 
         /// <summary>Changes the label (31: the title's 새 게임 reads 체험 시작 in the booth demo).</summary>
-        public void SetLabel(string text) => label.text = text;
+        public void SetLabel(string text)
+        {
+            if (label.text != text) label.text = text;
+        }
+
+        /// <summary>20th pass: how much bigger the button is drawn right now (0 = its size), for the demo's next step.</summary>
+        public float Swell { get; set; }
 
         void OnDestroy()
         {
@@ -88,6 +94,7 @@ namespace Incremental
             shape.State = hover;
             label.color = Color.Lerp(root.Ui.Direction.text, root.Ui.Direction.accent, hover);
             float scale = down && over ? Mathf.Lerp(1f, th.buttonPressScale, root.EffectIntensity) : 1f;
+            scale *= 1f + Swell;
             transform.localScale = new Vector3(scale, scale, 1f);
         }
 

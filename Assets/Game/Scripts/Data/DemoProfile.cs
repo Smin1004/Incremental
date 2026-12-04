@@ -14,19 +14,34 @@ namespace Incremental
     {
         [Header("Pace (31 §3)")]
         [Tooltip("Per-ring cost multiplier (index = ring, 0 unused), in place of NodeTable.ringCostMult. Tuned by bot runs " +
-                 "from 체험 시작 to the ending: about 6 minutes for the bot, so about 8 for a person (x1.37, 28 §7.1). Rings " +
-                 "1-2 two runs, then about one a ring; the income jumps several hundred times around ring 4-5, so one of " +
-                 "rings 4-6 is usually passed in the same break (Reports/Demo19.md).")]
-        public double[] ringCostMult = { 1, 0.5, 0.45, 0.08, 0.05, 0.15, 0.008, 0.8, 2.5, 10, 12, 1 };
+                 "from 체험 시작 to the ending: about 5 minutes for the bot, so about 8 for a person (x1.5 to 1.65 in the " +
+                 "developer's two plays of 12/3), one run a ring (Reports/Demo19.md, 20차).")]
+        public double[] ringCostMult = { 1, 0.5, 0.45, 0.4, 0.4, 0.1, 0.5, 0.4, 1, 0.8, 0.5, 1 };
         [Tooltip("Every node but the gates costs this much of its main game price (on top of ringCostMult): the guest " +
                  "grows fast, and the gates alone set the pace. Without it the income sits flat for many runs in rings 4-7.")]
         public double statCostMult = 0.1;
         [Tooltip("Run time before the time nodes (main game 30 s).")]
         public double runTimeSec = 25;
-        [Tooltip("The run time nodes give this share of what they give in the main game (so ring 10 runs about 45 s).")]
-        public double runTimeNodeMult = 0.25;
+        [Tooltip("The run time nodes give this share of what they give in the main game (so ring 10 runs about 35 s).")]
+        public double runTimeNodeMult = 0.12;
         [Tooltip("GameParams.endingBodies in the demo: 1 = the first blue giant starts the ending.")]
         public int endingBodies = 1;
+        [Tooltip("20th pass D: what the sales pay, by ring (index = the highest open ring, 0 unused; rings past the end x1). The " +
+                 "first run has to buy several nodes and the gate.")]
+        public double[] incomeMult = { 1, 4, 3, 3, 2, 1.5 };
+
+        [Header("Abilities (20th pass B)")]
+        [Tooltip("Per ability: firstSec = its first trigger of every run comes at this second, held or not (0 = only by charging); " +
+                 "cooldownSec = its cooldown in the demo (0 = the main game's). A demo run is 25 to 45 s and the charge starts " +
+                 "over every run, so the black hole's 60 s of holding could never fill.")]
+        public DemoAbility[] abilities =
+        {
+            new DemoAbility { id = "crystal", firstSec = 5 },
+            new DemoAbility { id = "implode", firstSec = 6 },
+            new DemoAbility { id = "blackhole", firstSec = 8, cooldownSec = 20 },
+        };
+        [Tooltip("The gate of the last ring (gate_t11) cannot be bought before a black hole has opened in this play.")]
+        public bool lastGateNeedsBlackHole = true;
 
         [Header("Booth (31 §5)")]
         [Tooltip("Volumes the demo starts with (the developer's settings.json is not read). The booth is loud.")]
@@ -47,6 +62,13 @@ namespace Incremental
         public Color gateLabelColor = new Color(1f, 0.92f, 0.6f, 1f);
         [Tooltip("The 추천 구매 button at the bottom of the tree, canvas units.")]
         public Vector2 recommendButtonSize = new Vector2(360f, 64f);
+        [Tooltip("20th pass C: Space and 다음 런 do nothing for this long after the tree opens, so a double press on the result " +
+                 "screen does not skip the tree.")]
+        public float treeInputLockSec = 0.7f;
+        [Tooltip("Nothing but the gate left to buy: the other nodes are drawn at this share, and the button that is the next step " +
+                 "swells by this share of its size.")]
+        public float othersDim = 0.35f;
+        public float buttonPulse = 0.08f;
 
         [Header("Screens")]
         [Tooltip("The finish screen after the ending: the time's font size and the line under it.")]
@@ -81,6 +103,31 @@ namespace Incremental
             }
         }
 
+        DemoAbility AbilityOf(string id)
+        {
+            if (abilities != null)
+                foreach (var a in abilities)
+                    if (a != null && a.id == id) return a;
+            return null;
+        }
+
+        /// <summary>Seconds into a run at which the ability's first trigger is due; 0 = it only charges.</summary>
+        public double FirstTriggerSec(string id) => AbilityOf(id)?.firstSec ?? 0;
+
+        /// <summary>The demo cooldowns over a copy of the ability table.</summary>
+        public void Apply(AbilityTable table)
+        {
+            if (table == null) return;
+            foreach (var row in table.Rows)
+            {
+                var a = row != null ? AbilityOf(row.id) : null;
+                if (a != null && a.cooldownSec > 0) row.cooldownSec = a.cooldownSec;
+            }
+        }
+
+        /// <summary>What sales pay with rings up to <paramref name="ring"/> open.</summary>
+        public double IncomeMult(int ring) => incomeMult != null && ring >= 1 && ring < incomeMult.Length ? incomeMult[ring] : 1.0;
+
         /// <summary>The settings a demo starts with: no pause on focus loss, no hold toggle, the booth volumes.</summary>
         public Settings MakeSettings() => new Settings
         {
@@ -90,6 +137,15 @@ namespace Incremental
             sfxVolume = sfxVolume,
             bgmVolume = bgmVolume,
         };
+    }
+
+    /// <summary>One ability in the booth demo (DemoProfile.abilities).</summary>
+    [Serializable]
+    public sealed class DemoAbility
+    {
+        public string id;
+        public double firstSec;
+        public double cooldownSec;
     }
 
     /// <summary>Whether this process plays the booth demo (31): <c>-demo</c> on the command line, or a DEMO_BUILD build.</summary>

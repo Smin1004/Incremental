@@ -114,5 +114,80 @@ namespace Incremental.Tests
             m2.currency = Shop.Cost(t, m2, gate);
             Assert.IsNull(Shop.RecommendedNext(t, m2, scratch, true), "the gate's price is kept back");
         }
+
+        [Test]
+        public void BlackHole_IsDueEarlyInTheDemo_AndTheMainTableKeepsItsCooldowns()
+        {
+            var profile = ProjectProfile();
+            var table = AssetDatabase.LoadAssetAtPath<AbilityTable>("Assets/Game/Data/AbilityTable.asset");
+            Assert.AreEqual(60, table.blackHole.cooldownSec, "main game");
+            Assert.AreEqual(8, profile.FirstTriggerSec("blackhole"));
+            Assert.AreEqual(0, profile.FirstTriggerSec("satellite"), "always on, nothing to trigger");
+            var copy = Object.Instantiate(table);
+            try
+            {
+                profile.Apply(copy);
+                Assert.AreEqual(20, copy.blackHole.cooldownSec);
+                Assert.AreEqual(table.meteor.cooldownSec, copy.meteor.cooldownSec, "not named: as in the main game");
+                foreach (var row in copy.Rows)
+                {
+                    if (row.cooldownSec <= 0) continue;
+                    double first = profile.FirstTriggerSec(row.id);
+                    Assert.Less(first > 0 ? first : row.cooldownSec, profile.runTimeSec * 0.5, row.id + " shows in the first half of even the shortest run");
+                }
+            }
+            finally
+            {
+                Object.DestroyImmediate(copy);
+            }
+            Assert.AreEqual(60, table.blackHole.cooldownSec, "asset untouched");
+        }
+
+        [Test]
+        public void RecommendedBuy_AbilitiesFirst_ThenInnerRings()
+        {
+            var t = Object.Instantiate(ProjectNodes());
+            try
+            {
+                ProjectProfile().Apply(null, t);
+                var m = new MetaState { currency = 1e15 };
+                for (int tier = 2; tier <= 6; tier++) m.SetLevel("gate_t" + tier, 1);
+                Shop.RecomputeUnlockedMaxTier(t, m);
+                var scratch = new List<NodeDef>();
+                bool rest = false;
+                int ring = 0;
+                for (int i = 0; i < 600; i++)
+                {
+                    var n = Shop.RecommendedNext(t, m, scratch, true);
+                    if (n == null) break;
+                    bool ability = n.IsAbilityUnlock || n.IsAbilityEvolve || StatIds.NeedsAbility(n.statId);
+                    if (ability) Assert.IsFalse(rest, n.id + " came after a plain node");
+                    else
+                    {
+                        rest = true;
+                        Assert.GreaterOrEqual(n.minTier, ring, n.id + " is further in than the node before it");
+                        ring = n.minTier;
+                    }
+                    Shop.Buy(t, m, n.id);
+                }
+                Assert.Greater(m.GetLevel("ability_satellite"), 0);
+                Assert.AreEqual(6, ring, "ends with the outermost open ring");
+            }
+            finally
+            {
+                Object.DestroyImmediate(t);
+            }
+        }
+
+        [Test]
+        public void RecommendedBuy_DoesNotSaveForABlockedGate()
+        {
+            var t = ProjectNodes();
+            var m = new MetaState();
+            Shop.RecomputeUnlockedMaxTier(t, m);
+            m.currency = Shop.Cost(t, m, Shop.NextGate(t, m));
+            Assert.IsNull(Shop.RecommendedNext(t, m, new List<NodeDef>(), true));
+            Assert.IsNotNull(Shop.RecommendedNext(t, m, new List<NodeDef>(), true, true));
+        }
     }
 }

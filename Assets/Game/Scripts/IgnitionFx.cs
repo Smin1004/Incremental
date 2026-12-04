@@ -24,6 +24,7 @@ namespace Incremental
         float age = -1f;
         float duration;
         float flashPeak;
+        float ringStrength;
         float ringFromPx, ringToPx;
         /// <summary>24 §24.3: 1, or AbilityTable.blackHole.blackHoleIgnitionScale for a star made while the black hole is on.</summary>
         float muted = 1f;
@@ -72,6 +73,7 @@ namespace Incremental
             LastWasFirst = first;
             duration = Mathf.Max(0.05f, (float)(first ? p.ignitionFirstSec : p.ignitionRepeatSec));
             flashPeak = (float)(first ? p.ignitionFlashAlpha : p.ignitionRepeatFlashAlpha);
+            ringStrength = (float)(first ? p.ignitionRingStrength : p.ignitionRepeatRingStrength);
             ringFromPx = (float)tier.sizePx;
             ringToPx = (float)(first ? p.ignitionRingPx : p.ignitionRepeatRingPx);
             ringColor = tier.look != null ? tier.look.glowColor : tier.color;
@@ -108,7 +110,7 @@ namespace Incremental
             float s = quadPx / (float)p.pixelsPerUnit;
             ring.transform.localScale = new Vector3(s, s, 1f);
             float fade = Mathf.Pow(1f - k, 1.5f);
-            mpb.SetColor(IdColor, new Color(ringColor.r, ringColor.g, ringColor.b, (float)p.ignitionRingStrength * fade * intensity));
+            mpb.SetColor(IdColor, new Color(ringColor.r, ringColor.g, ringColor.b, ringStrength * fade * intensity));
             mpb.SetVector(IdRing, new Vector4(diameterPx / quadPx, (float)p.ignitionRingWidthPx / quadPx, (float)p.ignitionRingCoreGlow * fade, 0f));
             ring.SetPropertyBlock(mpb);
             ring.enabled = true;

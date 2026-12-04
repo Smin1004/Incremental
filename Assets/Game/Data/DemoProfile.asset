@@ -16,19 +16,37 @@ MonoBehaviour:
   - 1
   - 0.5
   - 0.45
-  - 0.08
-  - 0.05
-  - 0.15
-  - 0.008
+  - 0.4
+  - 0.4
+  - 0.1
+  - 0.5
+  - 0.4
+  - 1
   - 0.8
-  - 2.5
-  - 10
-  - 12
+  - 0.5
   - 1
   statCostMult: 0.1
   runTimeSec: 25
-  runTimeNodeMult: 0.25
+  runTimeNodeMult: 0.12
   endingBodies: 1
+  incomeMult:
+  - 1
+  - 4
+  - 3
+  - 3
+  - 2
+  - 1.5
+  abilities:
+  - id: crystal
+    firstSec: 5
+    cooldownSec: 0
+  - id: implode
+    firstSec: 6
+    cooldownSec: 0
+  - id: blackhole
+    firstSec: 8
+    cooldownSec: 20
+  lastGateNeedsBlackHole: 1
   masterVolume: 1
   sfxVolume: 1
   bgmVolume: 0.8
@@ -38,6 +56,9 @@ MonoBehaviour:
   gateLabelGapPx: 26
   gateLabelColor: {r: 1, g: 0.92, b: 0.6, a: 1}
   recommendButtonSize: {x: 360, y: 64}
+  treeInputLockSec: 0.7
+  othersDim: 0.35
+  buttonPulse: 0.08
   finishTimeSize: 120
   finishLineSize: 34
   finishVeil: {r: 0, g: 0, b: 0.02, a: 0.85}

@@ -755,7 +755,7 @@ namespace Incremental
         public double ignitionRepeatSec = 0.4;
         [Tooltip("Peak flash alpha (× effectIntensity, first / later star), the time to the peak (seconds) and the flash color.")]
         public double ignitionFlashAlpha = 0.3;
-        public double ignitionRepeatFlashAlpha = 0.1;
+        public double ignitionRepeatFlashAlpha = 0;
         public double ignitionFlashRiseSec = 0.1;
         public Color ignitionFlashColor = new Color(1f, 0.97f, 0.9f);
         [Tooltip("Light ring: final diameter px and ring width px (first / later).")]
@@ -763,6 +763,9 @@ namespace Incremental
         public double ignitionRepeatRingPx = 400;
         public double ignitionRingWidthPx = 60;
         public double ignitionRingStrength = 0.9;
+        [Tooltip("20th pass: the ring strength of every later star. They go off several times a second at the cursor from the red " +
+                 "dwarf up, at the first star's strength until now.")]
+        public double ignitionRepeatRingStrength = 0.2;
         [Tooltip("Soft glow at the ring's center (share of the ring strength) and the share of the ignition time the flash fades over.")]
         public double ignitionRingCoreGlow = 0.6;
         public double ignitionFlashDecayShare = 0.6;

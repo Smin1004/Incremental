@@ -312,6 +312,11 @@ namespace Incremental
                 gameParams = Instantiate(gameParams);
                 nodeTable = Instantiate(nodeTable);
                 demoProfile.Apply(gameParams, nodeTable);
+                if (abilityTable != null)
+                {
+                    abilityTable = Instantiate(abilityTable);
+                    demoProfile.Apply(abilityTable);
+                }
                 DataDir = System.IO.Path.Combine(DataDir, demoProfile.dataSubdir);
                 System.IO.Directory.CreateDirectory(DataDir);
                 UnityEngine.Debug.Log("[Demo] booth demo: ring cost x" + string.Join("/", Array.ConvertAll(nodeTable.ringCostMult, x => x.ToString("0.##"))) +
@@ -1262,6 +1267,7 @@ namespace Incremental
         {
             Store.DeleteSave();
             Meta = new MetaState();
+            if (DemoView != null) DemoView.ResetPlay();
             Run = null;
             EndingActive = false;
             Phase = GamePhase.Result;
@@ -1319,6 +1325,7 @@ namespace Incremental
         {
             if (Phase != GamePhase.Result) return false;
             var node = nodeTable.Get(nodeId);
+            if (DemoView != null && DemoView.GateBlocked(node)) return false;
             double before = Meta.currency;
             double cost = node != null ? Shop.Cost(nodeTable, Meta, node) : 0;
             bool first = !AnyLevel(Meta);
@@ -1482,6 +1489,7 @@ namespace Incremental
                 s.spawnRate = Override.spawnRate;
                 s.dustInitial = Math.Min(s.dustInitial, s.dustCap);
             }
+            if (Demo.Active) s.saleMult *= demoProfile.IncomeMult(Meta.unlockedMaxTier);
             return s;
         }
     }

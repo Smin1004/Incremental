@@ -483,13 +483,14 @@ MonoBehaviour:
   ignitionFirstSec: 1.5
   ignitionRepeatSec: 0.4
   ignitionFlashAlpha: 0.3
-  ignitionRepeatFlashAlpha: 0.1
+  ignitionRepeatFlashAlpha: 0
   ignitionFlashRiseSec: 0.1
   ignitionFlashColor: {r: 1, g: 0.97, b: 0.9, a: 1}
   ignitionRingPx: 2600
   ignitionRepeatRingPx: 400
   ignitionRingWidthPx: 60
   ignitionRingStrength: 0.9
+  ignitionRepeatRingStrength: 0.2
   ignitionRingCoreGlow: 0.6
   ignitionFlashDecayShare: 0.6
   galleryGapPx: 44

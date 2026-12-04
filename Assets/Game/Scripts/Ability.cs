@@ -22,6 +22,8 @@ namespace Incremental
         public AbilityLevel Level { get; private set; }
         /// <summary>Seconds of holding since the last trigger.</summary>
         public double Charge { get; private set; }
+        /// <summary>Triggers since the run started.</summary>
+        public int FiredThisRun { get; private set; }
 
         public void Init(GameRoot gameRoot, AbilitySystem abilitySystem, int rowIndex, Transform parent)
         {
@@ -50,9 +52,12 @@ namespace Incremental
             {
                 // 29 §5 A2: the amplifier's buff can speed the charge of the others.
                 if (holding) Charge += dt * system.ChargeRate(this);
-                if (Charge >= cooldown && Ready)
+                // 20th pass, the booth demo only: the first trigger of a run comes at a set second, held or not.
+                bool due = FiredThisRun == 0 && system.FirstTriggerDue(this);
+                if ((Charge >= cooldown || due) && Ready)
                 {
                     Charge = 0;
+                    FiredThisRun++;
                     Trigger(s);
                     system.OnTriggered(this);
                 }
@@ -65,6 +70,7 @@ namespace Incremental
         {
             Level = default;
             Charge = 0;
+            FiredThisRun = 0;
             OnClear();
         }
 

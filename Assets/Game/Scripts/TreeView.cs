@@ -55,8 +55,9 @@ namespace Incremental
         UIShape topVeil, bottomVeil, tooltipShape;
         TMP_Text title, currencyLabel, currencyValue, hint, tooltipTitle, tooltipBody;
         // 31 §4: the booth demo's 다음 단계 label over the next gate.
-        TMP_Text nextStep;
-        readonly List<NodeDef> recommendScratch = new List<NodeDef>();
+        TMP_Text nextStep, toNextStep;
+        UIButton recommendButton, nextRunButton;
+        float openedAt;
         string currencyShown;
         readonly List<TreeNodeWidget> widgets = new List<TreeNodeWidget>();
         readonly Dictionary<string, TreeNodeWidget> byId = new Dictionary<string, TreeNodeWidget>();
@@ -197,6 +198,7 @@ namespace Incremental
             if (root.Solar != null) root.Solar.Hide();
             canvas.gameObject.SetActive(true);
             openedFrame = Time.frameCount;
+            openedAt = Time.unscaledTime;
             pressed = null;
             hovered = null;
             dragging = false;
@@ -253,22 +255,48 @@ namespace Incremental
         }
 
         /// <summary>26 §5.4: fades into the next run. Asked again during the fade, the run starts at once (R7).</summary>
-        void StartNextRun() => root.Transition.Play(() => root.RequestStartRun());
-
-        /// <summary>31 §4 추천 구매: buys <see cref="Shop.RecommendedNext"/> until it gives nothing. Returns the levels bought.</summary>
-        public int RecommendedBuy()
+        void StartNextRun()
         {
-            bool unlocks = root.demoProfile == null || root.demoProfile.recommendBuysUnlocks;
-            int levels = 0;
-            for (int guard = 0; guard < 10000; guard++)
+            // 20th pass C: a second Space on the result screen must not skip the demo's tree.
+            if (root.DemoView != null && Time.unscaledTime - openedAt < root.demoProfile.treeInputLockSec) return;
+            root.Transition.Play(() => root.RequestStartRun());
+        }
+
+        /// <summary>31 §4 추천 구매; with nothing left to recommend the same button buys the next gate (20th pass C).</summary>
+        public void RecommendedBuy()
+        {
+            var demo = root.DemoView;
+            if (demo.NextPick() != null)
+                Debug.Log("[Demo] 추천 구매: " + demo.RecommendedBuy() + " levels, " + Fmt.Num(root.Meta.currency) + " left");
+            else
             {
-                var n = Shop.RecommendedNext(t, root.Meta, recommendScratch, unlocks);
-                if (n == null || !root.TryBuy(n.id)) break;
-                levels++;
+                var gate = demo.GateToBuy();
+                if (gate != null && byId.TryGetValue(gate.id, out var w) && TryBuy(w)) FocusFrontier(false);
             }
-            Debug.Log("[Demo] 추천 구매: " + levels + " levels, " + Fmt.Num(root.Meta.currency) + " left");
             Refresh();
-            return levels;
+        }
+
+        /// <summary>
+        /// 20th pass C: what the demo stresses. Something to buy: 추천 구매. Only the gate: 다음 단계로, swelling. Neither: how
+        /// far the gate is, and 다음 런 swells. Returns true when the gate is the only thing left (the other nodes go dark).
+        /// </summary>
+        bool RefreshDemoButtons(float pulse)
+        {
+            var demo = root.DemoView;
+            if (demo == null || recommendButton == null) return false;
+            float swell = root.demoProfile.buttonPulse * pulse;
+            bool pick = demo.NextPick() != null;
+            bool gateOnly = !pick && demo.GateToBuy() != null;
+            recommendButton.SetLabel(gateOnly ? UIStrings.DemoGoNextStep : UIStrings.DemoRecommendBuy);
+            recommendButton.Swell = gateOnly ? swell : 0f;
+            bool wait = !pick && !gateOnly;
+            nextRunButton.Swell = wait ? swell : 0f;
+            var gate = Shop.NextGate(t, root.Meta);
+            toNextStep.gameObject.SetActive(wait && gate != null);
+            if (wait && gate != null)
+                toNextStep.text = demo.GateBlocked(gate) ? UIStrings.DemoGateBlocked
+                    : string.Format(UIStrings.DemoToNextStep, Fmt.Num(System.Math.Max(0, Shop.Cost(t, root.Meta, gate) - root.Meta.currency), Rounding.Up));
+            return gateOnly;
         }
 
         // ---------------- node visuals ----------------
@@ -285,6 +313,7 @@ namespace Incremental
             center.glow.color = st.centerGlow;
             center.label.text = string.Empty;
             bool gateLabelled = false;
+            bool gateOnly = RefreshDemoButtons(pulse);
 
             foreach (var w in widgets)
             {
@@ -298,7 +327,8 @@ namespace Incremental
                 bool maxed = state == NodeState.Maxed;
                 bool purchasable = state == NodeState.Available || state == NodeState.Owned;
                 double cost = maxed ? 0 : Shop.Cost(t, m, n);
-                bool affordable = purchasable && m.currency >= cost;
+                bool blocked = root.DemoView != null && root.DemoView.GateBlocked(n);
+                bool affordable = purchasable && m.currency >= cost && !blocked;
                 Color tint = CategoryColor(n);
 
                 // 29 §6 (Q4): a node of the ring after the open ones is an outline and its symbol, nothing more.
@@ -340,6 +370,20 @@ namespace Incremental
                     nextStep.rectTransform.anchoredPosition = w.rt.anchoredPosition + new Vector2(0f, w.rt.sizeDelta.y * s * 0.5f + root.demoProfile.gateLabelGapPx);
                     nextStep.transform.SetAsLastSibling();
                     gateLabelled = true;
+                }
+                // 20th pass B: the last gate says what it is waiting for.
+                if (nextStep != null && blocked && purchasable)
+                {
+                    nextStep.rectTransform.anchoredPosition = w.rt.anchoredPosition + new Vector2(0f, w.rt.sizeDelta.y * 0.5f + root.demoProfile.gateLabelGapPx);
+                    nextStep.transform.SetAsLastSibling();
+                    gateLabelled = true;
+                }
+                if (nextStep != null && n.IsGate && purchasable) nextStep.text = blocked ? UIStrings.DemoGateBlocked : UIStrings.DemoNextStep;
+                if (gateOnly && !(n.IsGate && affordable))
+                {
+                    float dimK = root.demoProfile.othersDim;
+                    w.icon.color = new Color(w.icon.color.r * dimK, w.icon.color.g * dimK, w.icon.color.b * dimK, 1f);
+                    w.glow.color = new Color(w.glow.color.r, w.glow.color.g, w.glow.color.b, w.glow.color.a * dimK);
                 }
                 w.core.transform.localScale = new Vector3(s, s, 1f);
 
@@ -833,15 +877,19 @@ namespace Incremental
             hint = UIBuilder.CreateText("Hint", canvasRect, font, theme.sizeSmall, TextAnchor.MiddleLeft, bottomLeft, bottomLeft,
                 new Vector2(pad, st.bottomBarHeight * 0.5f - theme.sizeSmall * theme.lineHeight * 0.5f), new Vector2(1200f, theme.sizeSmall * theme.lineHeight));
             hint.text = UIStrings.TreeHint;
-            UIButton.Create(root, "NextRun", canvasRect, UIStrings.NextRunLabel, UIStrings.KeySpace, new Vector2(1f, 0f), new Vector2(1f, 0f),
+            nextRunButton = UIButton.Create(root, "NextRun", canvasRect, UIStrings.NextRunLabel, UIStrings.KeySpace, new Vector2(1f, 0f), new Vector2(1f, 0f),
                 new Vector2(-pad, (st.bottomBarHeight - st.nextRunButtonSize.y) * 0.5f), st.nextRunButtonSize, StartNextRun);
             // 31 §4: the booth demo's 추천 구매, bottom center, and the 다음 단계 label the next gate carries.
             if (Demo.Active && root.demoProfile != null)
             {
                 var dp = root.demoProfile;
                 var bc = new Vector2(0.5f, 0f);
-                UIButton.Create(root, "RecommendBuy", canvasRect, UIStrings.DemoRecommendBuy, null, bc, bc,
-                    new Vector2(0f, (st.bottomBarHeight - dp.recommendButtonSize.y) * 0.5f), dp.recommendButtonSize, () => RecommendedBuy());
+                recommendButton = UIButton.Create(root, "RecommendBuy", canvasRect, UIStrings.DemoRecommendBuy, null, bc, bc,
+                    new Vector2(0f, (st.bottomBarHeight - dp.recommendButtonSize.y) * 0.5f), dp.recommendButtonSize, RecommendedBuy);
+                toNextStep = UIBuilder.CreateText("ToNextStep", canvasRect, ui.FontBold, theme.sizeBody, TextAnchor.MiddleCenter, bc, bc,
+                    new Vector2(0f, st.bottomBarHeight + 8f), new Vector2(800f, theme.sizeBody * 1.6f));
+                toNextStep.color = dp.gateLabelColor;
+                toNextStep.gameObject.SetActive(false);
                 nextStep = UIBuilder.CreateText("NextStep", nodesLayer, ui.FontBold, theme.sizeBody, TextAnchor.MiddleCenter,
                     new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0f), Vector2.zero, new Vector2(300f, theme.sizeBody * 1.6f));
                 nextStep.text = UIStrings.DemoNextStep;

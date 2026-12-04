@@ -89,9 +89,21 @@ namespace Incremental
             return root.Rules != null ? root.Rules.ChargeRate(a, crystal != null && crystal.Buffed) : 1.0;
         }
 
+        /// <summary>
+        /// 20th pass: in the booth demo an ability's first trigger of a run is due at DemoProfile's firstSec, whether the
+        /// guest holds or not. Never in the main game.
+        /// </summary>
+        public bool FirstTriggerDue(Ability a)
+        {
+            if (!Demo.Active || root.demoProfile == null || root.Run == null) return false;
+            double at = root.demoProfile.FirstTriggerSec(a.Def.id);
+            return at > 0 && root.Run.elapsed >= at;
+        }
+
         /// <summary>29 §5 A1: one ability fired; the others gain a share of their cooldown.</summary>
         public void OnTriggered(Ability from)
         {
+            if (root.DemoView != null) root.DemoView.OnAbilityTriggered(from);
             double share = root.Rules != null ? root.Rules.ResonanceShare : 0;
             if (share <= 0) return;
             int others = 0;
